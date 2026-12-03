@@ -1,8 +1,8 @@
 /* Итог и списки: крупный процент, шкала с вехами, счётчики, менеджеры и правила. */
-import { rollTo } from './odometer.js?v=6ade27fabf';
-import { MAX_TOYS, nextMilestone, plural, formatRub, rubAt } from './rules.js?v=6ade27fabf';
-import { initials } from './data.js?v=6ade27fabf';
-import { MONTH_GENITIVE, RULES, GOAL_RUB } from './config.js?v=6ade27fabf';
+import { rollTo } from './odometer.js?v=8d1a98fcdb';
+import { MAX_TOYS, nextMilestone, plural, formatRub, rubAt } from './rules.js?v=8d1a98fcdb';
+import { initials } from './data.js?v=8d1a98fcdb';
+import { MONTH_GENITIVE, RULES, GOAL_RUB } from './config.js?v=8d1a98fcdb';
 
 const fmtPercent = (p) => String(Math.round(Math.min(p, 999)));
 const money = (n) => `${Math.round(n).toLocaleString('ru-RU')} ₽`;

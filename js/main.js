@@ -1,18 +1,18 @@
 /* Сборка страницы: данные из таблицы → состояние ёлки → анимации, звук и панель. */
-import { REFRESH_MS, MONTH_GENITIVE } from './config.js?v=6ade27fabf';
-import { loadSnapshot, readCachedSnapshot, groupManagers } from './data.js?v=6ade27fabf';
-import { decorFor, percentOnDay, plural } from './rules.js?v=6ade27fabf';
-import { buildTree } from './tree.js?v=6ade27fabf';
-import { createOrnaments } from './ornaments.js?v=6ade27fabf';
-import { createSound } from './sound.js?v=6ade27fabf';
-import { createPanel } from './panel.js?v=6ade27fabf';
-import { createTimeline } from './timeline.js?v=6ade27fabf';
-import { createDrawer } from './drawer.js?v=6ade27fabf';
-import { createGoButtons } from './go-button.js?v=6ade27fabf';
-import { buildScene } from './scene.js?v=6ade27fabf';
-import { createSanta } from './santa.js?v=6ade27fabf';
-import { createSnow } from './snow.js?v=6ade27fabf';
-import { linesFor, pickLine } from './santa-lines.js?v=6ade27fabf';
+import { REFRESH_MS, MONTH_GENITIVE } from './config.js?v=8d1a98fcdb';
+import { loadSnapshot, readCachedSnapshot, groupManagers } from './data.js?v=8d1a98fcdb';
+import { decorFor, percentOnDay, plural } from './rules.js?v=8d1a98fcdb';
+import { buildTree } from './tree.js?v=8d1a98fcdb';
+import { createOrnaments } from './ornaments.js?v=8d1a98fcdb';
+import { createSound } from './sound.js?v=8d1a98fcdb';
+import { createPanel } from './panel.js?v=8d1a98fcdb';
+import { createTimeline } from './timeline.js?v=8d1a98fcdb';
+import { createDrawer } from './drawer.js?v=8d1a98fcdb';
+import { createGoButtons } from './go-button.js?v=8d1a98fcdb';
+import { buildScene } from './scene.js?v=8d1a98fcdb';
+import { createSanta } from './santa.js?v=8d1a98fcdb';
+import { createSnow } from './snow.js?v=8d1a98fcdb';
+import { linesFor, pickLine } from './santa-lines.js?v=8d1a98fcdb';
 
 const $ = (s) => document.querySelector(s);
 const gsap = window.gsap ?? null;

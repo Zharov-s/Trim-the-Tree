@@ -1,7 +1,7 @@
 /* Что говорит Санта. Чистая функция: повод + состояние ёлки → короткая реплика. */
-import { nextMilestone, plural, formatRub, rubAt } from './rules.js?v=6ade27fabf';
-import { groupManagers } from './data.js?v=6ade27fabf';
-import { MONTH_GENITIVE, GOAL_RUB } from './config.js?v=6ade27fabf';
+import { nextMilestone, plural, formatRub, rubAt } from './rules.js?v=8d1a98fcdb';
+import { groupManagers } from './data.js?v=8d1a98fcdb';
+import { MONTH_GENITIVE, GOAL_RUB } from './config.js?v=8d1a98fcdb';
 
 const pct = (n) => `${String(Math.round(n * 10) / 10).replace('.', ',')} %`;
 const firstName = (full) => {

@@ -580,7 +580,7 @@ button.tally__item:active .tally__num { transform: scale(0.97); }
 .play.is-playing .play__tri { opacity: 0; transform: scale(0.3) rotate(90deg); }
 .play.is-playing .play__bars { opacity: 1; transform: none; }
 
-.days { position: relative; height: 92px; margin-top: 24px; }
+.days { position: relative; height: 92px; margin-top: 24px; container-type: inline-size; overflow-x: clip; }
 .days__bars {
   position: absolute;
   inset: 22px 0 0;
@@ -634,8 +634,10 @@ button.tally__item:active .tally__num { transform: scale(0.97); }
 .days__bubble {
   position: absolute;
   top: -8px;
-  left: calc(7px + var(--t, 1) * (100% - 14px));
-  translate: calc(var(--t, 1) * -100%) 0; /* у краёв подсказка прижимается внутрь графика */
+  left: 0;
+  /* точка дня: 7px + t·(ширина графика - 14px); минус t·ширина подсказки, чтобы у краёв она прижималась внутрь.
+     Едет только translate (без пересчёта раскладки), а overflow-x: clip у .days не даёт ей расширить страницу */
+  translate: calc(7px + var(--t, 1) * (100cqw - 14px) - var(--t, 1) * 100%) 0;
   padding: 4px 10px;
   border-radius: 12px;
   background: var(--ink);
@@ -643,7 +645,7 @@ button.tally__item:active .tally__num { transform: scale(0.97); }
   font: 500 var(--text-xs)/1.4 var(--sans);
   white-space: nowrap;
   pointer-events: none;
-  transition: left 140ms var(--ease-out);
+  transition: translate 140ms var(--ease-out);
 }
 .days__axis { display: flex; justify-content: space-between; margin-top: 8px; font: 400 var(--text-xs)/1 var(--digits); color: var(--ink-3); }
 body.is-scrubbing .score__digits { color: var(--fir); }

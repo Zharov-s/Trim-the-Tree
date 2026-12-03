@@ -1,5 +1,5 @@
 /* Что висит на ёлке при данном проценте. Чистые функции: процент → набор украшений. */
-import { RULES } from './config.js?v=6ade27fabf';
+import { RULES } from './config.js?v=8d1a98fcdb';
 
 export const MAX_TOYS = Math.floor(RULES.starAt / RULES.toyStep);
 
