@@ -429,35 +429,88 @@ button.tally__item:hover .tally__arrow { transform: translateX(3px); }
 button.tally__item:active .tally__num { transform: scale(0.97); }
 .tally__item--balls .tally__num { transition: transform 120ms var(--ease-out); transform-origin: left bottom; }
 
-.hud__more {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 46px;
-  padding: 0;
+/* «Как наряжается ёлка»: еловая таблетка с круглой стрелкой, по мотивам Animorio
+   «Get started button whose arrow breaks away». Таблетка и кружок слиты фильтром #goo, движение в js/go-button.js */
+.go {
+  --go-h: 44px;
+  --go-tail: calc(var(--go-h) + 8px);  /* место под кружок: он заходит в таблетку на 6px и отрывается на 10px */
+  position: relative;
+  display: block;
+  width: fit-content;
+  height: var(--go-h);
+  padding: 0 var(--go-tail) 0 0;
   border: 0;
-  border-bottom: var(--panel-rule);
   background: none;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  color: var(--ink);
-  text-align: left;
+  color: var(--ivory);
+  font: inherit;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  outline: none;
 }
-.hud__more::after {
-  content: '';
-  width: 7px;
-  height: 7px;
-  margin-right: 4px;
-  border-top: 1.6px solid var(--ink-3);
-  border-right: 1.6px solid var(--ink-3);
-  rotate: 45deg;
-  transition: transform var(--normal) var(--ease-spring), border-color var(--fast);
+.hud__more { margin: 18px 0 14px; }
+.go__shadow {
+  position: absolute;
+  left: 10%; right: 12%; bottom: -5px;
+  height: 60%;
+  border-radius: 999px;
+  background: rgba(10, 29, 22, 0.42);
+  filter: blur(10px);
+  opacity: 0.55;
+  transform-origin: 20% 50%;
+  pointer-events: none;
 }
-.hud__more:hover::after { transform: translate(2px, -2px); border-color: var(--ink); }
-.hud__more:focus-visible { outline-offset: 2px; }
+.go__shapes { position: absolute; inset: 0; filter: url(#goo); pointer-events: none; }
+.go__pill-shape, .go__dot-shape {
+  position: absolute;
+  top: 0;
+  height: var(--go-h);
+  border-radius: 999px;
+  background: var(--fir);
+}
+.go__pill-shape { left: 0; width: calc(100% - var(--go-tail)); }
+.go__dot-shape { width: var(--go-h); left: calc(100% - var(--go-tail) - 6px); }
+.go__face {
+  position: relative;
+  height: var(--go-h);
+  display: flex;
+  align-items: center;
+  padding: 0 18px 0 20px;
+  border-radius: 999px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.go__label { position: relative; display: block; font-size: 14.5px; font-weight: 560; letter-spacing: -0.005em; }
+.go__shine {
+  position: absolute;
+  top: -20%; bottom: -20%; left: 0;
+  width: 46%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0.05) 60%, transparent 100%);
+  pointer-events: none;
+}
+.go__dot {
+  position: absolute;
+  top: 0;
+  left: calc(100% - var(--go-tail) - 6px);
+  width: var(--go-h);
+  height: var(--go-h);
+  border-radius: 50%;
+  overflow: hidden;
+}
+.go__arrow {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 19px; height: 19px;
+  margin: -9.5px 0 0 -9.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.go:focus-visible .go__face { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--fir-2); }
+.go:focus-visible .go__dot { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--fir-2); }
+.go[aria-expanded='true'] .go__label { opacity: 0.85; }
+.go-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* ===================================================================== декабрь по дням */
 /* разделы панели: одна линия сверху и одинаковый шаг, чтобы группы читались без карточек */
@@ -734,7 +787,7 @@ body.is-scrubbing .score__digits { color: var(--fir); }
   .hud .rail { margin-top: 30px; padding-bottom: 40px; }
   .hud .tally__num { font-size: clamp(32px, 5cqh, 40px); }
   .hud .tally__item { padding-block: 12px; }
-  .hud .hud__more { border-bottom: 0; }
+  .hud .hud__more { margin: 16px 0 12px; }
 
   .dock {
     left: var(--edge);
@@ -805,7 +858,7 @@ body.is-scrubbing .score__digits { color: var(--fir); }
   .hud .score__done { font-size: 24px; }
   .hud .rail { margin-top: 24px; padding-bottom: 34px; }
   .hud .tally__item { padding-block: 9px; gap: 4px; }
-  .hud .hud__more { min-height: 40px; }
+  .hud .hud__more { --go-h: 40px; margin: 12px 0 10px; }
   .dock { padding: 14px 20px 10px; }
 }
 

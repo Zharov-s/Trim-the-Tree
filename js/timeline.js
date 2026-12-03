@@ -4,8 +4,8 @@
   «Сегодня» - число календаря: если таблицу ещё не заполнили за последние дни, их столбики повторяют
   последний итог и отмечены как ожидающие цифр.
 */
-import { DAYS_IN_MONTH, MONTH_GENITIVE, MONTH_INDEX, GOAL_RUB } from './config.js?v=966b4469e6';
-import { percentOnDay, formatRub, rubAt, currentDay, pendingDays } from './rules.js?v=966b4469e6';
+import { DAYS_IN_MONTH, MONTH_GENITIVE, MONTH_INDEX, GOAL_RUB } from './config.js?v=6ade27fabf';
+import { percentOnDay, formatRub, rubAt, currentDay, pendingDays } from './rules.js?v=6ade27fabf';
 
 const STEP_SEC = 0.32;
 

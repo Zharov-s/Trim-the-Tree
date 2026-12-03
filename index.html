@@ -10,10 +10,10 @@
   <title>Ёлка продаж Отель, ФМС</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/Onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/tokens.css?v=966b4469e6">
-  <link rel="stylesheet" href="css/app.css?v=966b4469e6">
-  <script src="vendor/gsap.min.js?v=966b4469e6" defer></script>
-  <script src="js/main.js?v=966b4469e6" type="module"></script>
+  <link rel="stylesheet" href="css/tokens.css?v=6ade27fabf">
+  <link rel="stylesheet" href="css/app.css?v=6ade27fabf">
+  <script src="vendor/gsap.min.js?v=6ade27fabf" defer></script>
+  <script src="js/main.js?v=6ade27fabf" type="module"></script>
 </head>
 <body>
   <div class="page" data-page>
@@ -97,7 +97,22 @@
             <span class="tally__word"><span data-balls-word>именных шаров</span><svg class="tally__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></span>
           </button>
         </div>
-        <button class="hud__more" type="button" data-drawer-open="rules" aria-controls="drawer" aria-expanded="false">Как наряжается ёлка</button>
+        <!-- таблетка со стрелкой по мотивам Animorio «Get started button whose arrow breaks away» -->
+        <button class="hud__more go" type="button" data-go data-drawer-open="rules" aria-controls="drawer" aria-expanded="false">
+          <span class="go__shadow" data-go-shadow aria-hidden="true"></span>
+          <span class="go__shapes" aria-hidden="true">
+            <span class="go__pill-shape"></span>
+            <span class="go__dot-shape" data-go-dotshape></span>
+          </span>
+          <span class="go__face">
+            <span class="go__shine" data-go-shine aria-hidden="true"></span>
+            <span class="go__label" data-go-label>Как наряжается ёлка</span>
+          </span>
+          <span class="go__dot" data-go-dot aria-hidden="true">
+            <svg class="go__arrow" data-go-arrow viewBox="0 0 20 20"><path d="M4 10h11.2M10.6 5.2 15.4 10l-4.8 4.8"/></svg>
+            <svg class="go__arrow" data-go-arrow viewBox="0 0 20 20"><path d="M4 10h11.2M10.6 5.2 15.4 10l-4.8 4.8"/></svg>
+          </span>
+        </button>
       </section>
 
       <section class="dock month" aria-labelledby="month-title">
@@ -166,6 +181,13 @@
 
         <p class="credits">Музыка: «Nouvelle Noel», Kevin MacLeod (<a href="https://incompetech.com/" rel="noopener" target="_blank">incompetech.com</a>), лицензия <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license" target="_blank">CC BY 4.0</a>. Звуки: Freesound, CC0.</p>
       </aside>
+    <!-- фильтр, который сливает таблетку и кружок кнопки .go в одну каплю -->
+    <svg class="go-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="goo" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/>
+        <feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/>
+      </filter>
+    </svg>
     </main>
 
   </div>

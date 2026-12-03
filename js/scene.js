@@ -3,8 +3,8 @@
   два ближних дома с тёплыми окнами, фонарь, дымок из трубы и кошка на подоконнике.
   Окна живут своей жизнью: иногда в них зажигается и гаснет свет. В одном окне живёт Санта (santa.js).
 */
-import { el } from './tree.js?v=966b4469e6';
-import { mulberry32 } from './random.js?v=966b4469e6';
+import { el } from './tree.js?v=6ade27fabf';
+import { mulberry32 } from './random.js?v=6ade27fabf';
 
 export const SCENE = Object.freeze({ w: 800, h: 900 });
 /** На широком экране улица продолжается влево: небо, дальние крыши и фонари рисуются с этой координаты. */

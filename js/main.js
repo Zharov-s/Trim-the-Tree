@@ -1,17 +1,18 @@
 /* Сборка страницы: данные из таблицы → состояние ёлки → анимации, звук и панель. */
-import { REFRESH_MS, MONTH_GENITIVE } from './config.js?v=966b4469e6';
-import { loadSnapshot, readCachedSnapshot, groupManagers } from './data.js?v=966b4469e6';
-import { decorFor, percentOnDay, plural } from './rules.js?v=966b4469e6';
-import { buildTree } from './tree.js?v=966b4469e6';
-import { createOrnaments } from './ornaments.js?v=966b4469e6';
-import { createSound } from './sound.js?v=966b4469e6';
-import { createPanel } from './panel.js?v=966b4469e6';
-import { createTimeline } from './timeline.js?v=966b4469e6';
-import { createDrawer } from './drawer.js?v=966b4469e6';
-import { buildScene } from './scene.js?v=966b4469e6';
-import { createSanta } from './santa.js?v=966b4469e6';
-import { createSnow } from './snow.js?v=966b4469e6';
-import { linesFor, pickLine } from './santa-lines.js?v=966b4469e6';
+import { REFRESH_MS, MONTH_GENITIVE } from './config.js?v=6ade27fabf';
+import { loadSnapshot, readCachedSnapshot, groupManagers } from './data.js?v=6ade27fabf';
+import { decorFor, percentOnDay, plural } from './rules.js?v=6ade27fabf';
+import { buildTree } from './tree.js?v=6ade27fabf';
+import { createOrnaments } from './ornaments.js?v=6ade27fabf';
+import { createSound } from './sound.js?v=6ade27fabf';
+import { createPanel } from './panel.js?v=6ade27fabf';
+import { createTimeline } from './timeline.js?v=6ade27fabf';
+import { createDrawer } from './drawer.js?v=6ade27fabf';
+import { createGoButtons } from './go-button.js?v=6ade27fabf';
+import { buildScene } from './scene.js?v=6ade27fabf';
+import { createSanta } from './santa.js?v=6ade27fabf';
+import { createSnow } from './snow.js?v=6ade27fabf';
+import { linesFor, pickLine } from './santa-lines.js?v=6ade27fabf';
 
 const $ = (s) => document.querySelector(s);
 const gsap = window.gsap ?? null;
@@ -64,6 +65,7 @@ let ready = false;
 const view = { percent: 0, day: 1, live: true };
 
 const drawer = createDrawer(document, { sound, reduced });
+createGoButtons([...document.querySelectorAll('[data-go]')], { gsap, reduced });
 
 // на широком экране карточки лежат поверх сцены: облачко Санты не должно их закрывать
 const cards = ['.hud', '.dock', '[data-drawer]'].map((s) => $(s)).filter(Boolean);

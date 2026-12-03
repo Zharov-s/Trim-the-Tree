@@ -51,7 +51,7 @@ npm run stamp  # проставить версию файлов (?v=…) пос�
 ## Источники
 
 - Палитра и шрифты - из дизайн-системы CELO (Onest и Inter digits, OFL, `assets/fonts/`).
-- Кнопка «Проиграть декабрь» - по мотивам Animorio «Christmas delivery button», счётчики - по мотивам Animorio «Sign petition button» (лицензия Animorio разрешает использование в своих проектах).
+- Кнопка «Проиграть декабрь» - по мотивам Animorio «Christmas delivery button», счётчики - по мотивам Animorio «Sign petition button», кнопка «Как наряжается ёлка» - по мотивам Animorio «Get started button whose arrow breaks away» (лицензия Animorio разрешает использование в своих проектах).
 - Звуки - Freesound, CC0: бокалы и хрустальный колокольчик (игрушки и именные шары), челеста (гирлянда, банты, звезда), музыкальная шкатулка (дни декабря), бубенцы (Санта), мягкие клики интерфейса. Авторы и ссылки на каждый файл - в `assets/sounds/CREDITS.md`.
 - Фоновая музыка - «Nouvelle Noel», Kevin MacLeod (incompetech.com), лицензия CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Играет тихо после первого касания страницы, затихает на скрытой вкладке и выключается кнопкой «Звук».
 - Анимация - GSAP 3.15.

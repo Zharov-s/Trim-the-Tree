@@ -1,5 +1,5 @@
 /* Чтение Google-таблицы. Разбор - чистые функции (их проверяют тесты), загрузка - тонкая обёртка над fetch. */
-import { SHEET_ID, SHEETS, RULES, CACHE_KEY, GOAL_RUB, DAYS_IN_MONTH } from './config.js?v=966b4469e6';
+import { SHEET_ID, SHEETS, RULES, CACHE_KEY, GOAL_RUB, DAYS_IN_MONTH } from './config.js?v=6ade27fabf';
 
 /**
  * Разбирает CSV по RFC 4180: кавычки, запятые и переносы внутри кавычек.
