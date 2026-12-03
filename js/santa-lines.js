@@ -10,7 +10,7 @@ const firstName = (full) => {
 };
 
 /**
- * Реплики для повода. Первая — самая уместная, остальные — на случай, если её уже говорили.
+ * Реплики для повода. Первая - самая уместная, остальные - на случай, если её уже говорили.
  * @param {'hello'|'idle'|'click'|'toy'|'garland'|'decor'|'star'|'ball'|'day'} reason
  * @param {{ percent:number, balls:{name:string, amount:number}[], day?:number, live?:boolean, ballName?:string, goal?:number }} s
  * @returns {string[]}
@@ -40,22 +40,22 @@ export function linesFor(reason, s) {
       return [`Это ${s.day} ${MONTH_GENITIVE}: ${pct(p)} плана, ${formatRub(rubAt(p, goal))}.`, `${s.day} ${MONTH_GENITIVE}. Помню этот день!`];
     case 'hello':
       if (p >= 100) return ['Хо-хо! Звезда уже горит. Отличный декабрь!'];
-      if (p === 0) return [`Хо-хо! План декабря — ${formatRub(goal)}. Каждые ${formatRub(rubAt(5, goal))} — новая игрушка.`];
+      if (p === 0) return [`Хо-хо! План декабря - ${formatRub(goal)}. Каждые ${formatRub(rubAt(5, goal))} - новая игрушка.`];
       return [`Хо-хо! Уже ${formatRub(rubAt(p, goal))} из ${formatRub(goal)}. ${ahead}`];
     case 'click':
     case 'idle':
     default: {
-      const lines = [ahead, `План декабря — ${formatRub(goal)}. Сделано ${formatRub(rubAt(p, goal))}.`];
+      const lines = [ahead, `План декабря - ${formatRub(goal)}. Сделано ${formatRub(rubAt(p, goal))}.`];
       if (top) {
         lines.push(top.count > 1
           ? `${firstName(top.name)} впереди: ${top.count} ${plural(top.count, 'шар', 'шара', 'шаров')} на ёлке.`
           : `${firstName(top.name)}, ваш шар висит на ёлке. Нужны ещё!`);
       } else {
-        lines.push('Оплата от 50 000 ₽ — и я повешу красный шар с вашим именем.');
+        lines.push('Оплата от 50 000 ₽ - и я повешу красный шар с вашим именем.');
       }
       lines.push('Проведите курсором по веткам: игрушки звенят.');
       lines.push('Я проверяю таблицу каждую минуту.');
-      if ((s.day ?? 0) >= 2) lines.push('Нажмите «Проиграть декабрь» — покажу, как всё было.');
+      if ((s.day ?? 0) >= 2) lines.push('Нажмите «Проиграть декабрь» - покажу, как всё было.');
       return lines;
     }
   }

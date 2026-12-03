@@ -1,4 +1,4 @@
-/* Чтение Google-таблицы. Разбор — чистые функции (их проверяют тесты), загрузка — тонкая обёртка над fetch. */
+/* Чтение Google-таблицы. Разбор - чистые функции (их проверяют тесты), загрузка - тонкая обёртка над fetch. */
 import { SHEET_ID, SHEETS, RULES, CACHE_KEY, GOAL_RUB, DAYS_IN_MONTH } from './config.js';
 
 /**
@@ -70,9 +70,9 @@ export function parseDay(raw) {
 
 /**
  * Лист «% выполнения» → дни и текущий процент.
- * Процент — нарастающий итог: текущим считается последний заполненный день.
+ * Процент - нарастающий итог: текущим считается последний заполненный день.
  * @param {string[][]} rows
- * План в рублях берётся из строки «Цель»/«План», если там есть сумма, иначе — GOAL_RUB из настроек.
+ * План в рублях берётся из строки «Цель»/«План», если там есть сумма, иначе - GOAL_RUB из настроек.
  * @returns {{ days: {day:number, percent:number|null}[], percent: number, lastDay: number, goal: number, monthDays: number }}
  */
 export function readProgress(rows) {

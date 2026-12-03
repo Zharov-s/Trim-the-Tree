@@ -55,7 +55,7 @@
   --text-sm: 13.5px;
   --text-base: 15px;
   --text-lg: 18px;
-  --text-hero: clamp(112px, 12.5vw, 216px);
+  --text-hero: clamp(104px, 10.5vw, 184px);
 
   /* ритм */
   --gutter: clamp(20px, 3.2vw, 48px);

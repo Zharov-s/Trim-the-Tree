@@ -12,7 +12,7 @@ const TIERS = [
   { top: 480, bottom: 676, th: 116, bh: 270, n: 7 },
 ];
 const STAR = { x: VIEW.cx, y: 86, R: 34, r: 14 };
-/** Поля вокруг ёлки в рамке svg: на широкой сцене ёлка стоит левее и крупнее, справа — дом Санты. */
+/** Поля вокруг ёлки в рамке svg: на широкой сцене ёлка стоит левее и крупнее, справа - дом Санты. */
 const PAD = Object.freeze({ x: 70, xWide: 16, top: 120, bottom: 14 });
 
 /** Создаёт SVG-элемент с атрибутами. */
@@ -214,10 +214,10 @@ export function buildTree(svg, gsap, reduced) {
     const t = TIERS[i];
     const g = el('g', { class: 'tier' }, root);
     const d = tierPath(t);
-    // тень верхнего яруса на нижнем: та же форма, сдвинутая вниз и темнее — глубина без свечения
+    // тень верхнего яруса на нижнем: та же форма, сдвинутая вниз и темнее - глубина без свечения
     const shade = i < TIERS.length - 1 ? el('path', { d, class: 'tier__shade', transform: 'translate(0 9)' }, g) : null;
     const body = el('path', { d, class: `tier__body tier__body--${i % 2}`, pathLength: 1 }, g);
-    // вырезная бумага: правая половина яруса в тени, по хвое — короткие штрихи лап
+    // вырезная бумага: правая половина яруса в тени, по хвое - короткие штрихи лап
     const clip = el('clipPath', { id: `tier-clip-${i}` }, defs);
     el('path', { d }, clip);
     const detail = el('g', { class: 'tier__detail', 'clip-path': `url(#tier-clip-${i})` }, g);

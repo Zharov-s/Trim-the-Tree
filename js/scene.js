@@ -182,7 +182,7 @@ export function buildScene(svg, { gsap, reduced }) {
   [[-9, -11], [10, -10], [-13, 6], [12, 8], [3, 14]].forEach(([bx, by]) => el('circle', { cx: bx, cy: by, r: 2.2, class: 'wreath__berry' }, wreath));
   el('path', { d: 'M0 15 C-6 9 -12 12 -9 17 C-7 20 -3 18 0 15 Z M0 15 C6 9 12 12 9 17 C7 20 3 18 0 15 Z M-1 16 L-5 27 L-2 25 L0 28 Z M1 16 L5 27 L2 25 L0 28 Z', class: 'wreath__bow' }, wreath);
 
-  // в паре окон — свои ёлочка и звезда: у каждой квартиры свой праздник
+  // в паре окон - свои ёлочка и звезда: у каждой квартиры свой праздник
   const decorate = (w, draw) => { w.light.style.opacity = '1'; w.on = true; draw(el('g', { class: 'win__decor' }, w.light)); };
   const homes = right.wins.filter((w) => w !== catWin);
   decorate(homes[4] ?? homes[0], (g) => {

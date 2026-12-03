@@ -151,7 +151,7 @@ test('Santa mentions the leader in idle chatter and celebrates the star', () => 
   const lines = linesFor('idle', { percent: 40, balls: [{ name: 'Иванов Иван', amount: 60000 }, { name: 'Иванов Иван', amount: 70000 }] });
   assert.ok(lines.some((l) => l.includes('Иван впереди: 2 шара')));
   assert.match(linesFor('star', { percent: 100, balls: [] })[0], /Звезда/);
-  assert.match(linesFor('hello', { percent: 0, balls: [] })[0].replace(/\u00a0/g, ' '), /План декабря — 38 млн ₽/);
+  assert.match(linesFor('hello', { percent: 0, balls: [] })[0].replace(/\u00a0/g, ' '), /План декабря - 38 млн ₽/);
 });
 
 test('pickLine avoids repeating the last line', () => {

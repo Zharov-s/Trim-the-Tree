@@ -15,7 +15,7 @@ export function mulberry32(seed) {
 /**
  * Места для украшений: точки внутри силуэта не ближе minGap друг к другу (выборка Пуассона).
  * Порядок стабилен: n-е место всегда одно и то же, сколько бы мест ни просили.
- * Когда свободного места нет, расстояние понемногу уменьшается — шаров может быть сколько угодно.
+ * Когда свободного места нет, расстояние понемногу уменьшается - шаров может быть сколько угодно.
  * @param {number} count
  * @param {{ inside:(x:number,y:number)=>boolean, bounds:{x:number,y:number,w:number,h:number},
  *           minGap:number, seed?:number, tries?:number, avoid?:{x:number,y:number}[] }} opts

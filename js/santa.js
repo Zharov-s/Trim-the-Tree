@@ -1,7 +1,7 @@
 /*
   Санта в окне дома за ёлкой. Створки окна распахиваются наружу, Санта поднимается из-за подоконника,
   машет рукой, моргает, следит глазами за курсором и говорит: реплика печатается в облачке,
-  рот двигается в такт, на каждые несколько букв — тихий «бип». Клик по окну — следующая реплика.
+  рот двигается в такт, на каждые несколько букв - тихий «бип». Клик по окну - следующая реплика.
 */
 import { el } from './tree.js';
 import { SANTA_WINDOW } from './scene.js';
@@ -11,7 +11,7 @@ const TYPE_MS = 26;
 
 function drawSanta(parent) {
   const santa = el('g', { class: 'santa' }, parent);
-  const jolly = el('g', { class: 'santa__jolly' }, santa); // смех и кивки двигают его, подъём — santa
+  const jolly = el('g', { class: 'santa__jolly' }, santa); // смех и кивки двигают его, подъём - santa
 
   // шуба: правая сторона в тени, по центру меховая планка
   const body = el('g', { class: 'santa__body' }, jolly);
@@ -30,7 +30,7 @@ function drawSanta(parent) {
   el('rect', { x: 0, y: 4.5, width: 13, height: 3, class: 'mug__band' }, mug);
   const steam = el('path', { d: 'M4 -3 C2 -7 6 -9 4 -13 M9 -3 C7 -7 11 -9 9 -13', class: 'mug__steam' }, mug);
 
-  // рука, которой он машет (справа): плечо — точка вращения
+  // рука, которой он машет (справа): плечо - точка вращения
   const arm = el('g', { class: 'santa__arm', transform: 'translate(63.5 93)' }, jolly);
   const armInner = el('g', {}, arm);
   el('path', { d: 'M-6 4 C-6 -10 -3 -22 -1 -30 L10 -29 C8 -18 7 -6 7 6 Z', class: 'santa__coat' }, armInner);

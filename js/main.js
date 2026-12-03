@@ -142,7 +142,7 @@ function demoSnapshot(base) {
   return { ...base, days, monthDays, percent: DEMO, lastDay, balls };
 }
 
-/** Применяет новый снимок таблицы. На первом показе ёлка наряжается целиком, дальше — только изменения. */
+/** Применяет новый снимок таблицы. На первом показе ёлка наряжается целиком, дальше - только изменения. */
 function applySnapshot(incoming, { first = false, startDelay = 0 } = {}) {
   const next = DEMO === null ? incoming : demoSnapshot(incoming);
   const prev = snapshot;

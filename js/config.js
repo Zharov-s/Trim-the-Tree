@@ -20,11 +20,11 @@ export const GOAL_RUB = 38_000_000;
 
 /** Правила украшения. */
 export const RULES = Object.freeze({
-  toyStep: 5, // каждые 5 % — новая игрушка
+  toyStep: 5, // каждые 5 % - новая игрушка
   garlandAt: 50,
   decorAt: 75,
   starAt: 100,
-  ballMinAmount: 50000, // оплата с чеком от 50 000 ₽ — именной шар
+  ballMinAmount: 50000, // оплата с чеком от 50 000 ₽ - именной шар
 });
 
 export const REFRESH_MS = 60_000;

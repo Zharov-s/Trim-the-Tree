@@ -1,6 +1,6 @@
 /*
   Декабрь по дням: столбики нарастающего процента, ползунок по дням и кнопка, которая наряжает ёлку
-  заново с 1 декабря. Ползунок — обычный <input type="range">: работает с клавиатуры и читается диктором.
+  заново с 1 декабря. Ползунок - обычный <input type="range">: работает с клавиатуры и читается диктором.
 */
 import { DAYS_IN_MONTH, MONTH_GENITIVE, GOAL_RUB } from './config.js';
 import { percentOnDay, formatRub, rubAt } from './rules.js';
@@ -70,7 +70,7 @@ export function createTimeline(doc, { gsap, reduced, sound, onDay, onLive }) {
       b.classList.toggle('is-goal', p >= 100 && day <= lastDay);
     });
     if (live) { range.value = String(lastDay); placeBubble(lastDay, percentOnDay(days, lastDay)); markDay(lastDay); }
-    // проигрывать нечего, пока в таблице один день: вместо неактивной кнопки — объяснение
+    // проигрывать нечего, пока в таблице один день: вместо неактивной кнопки - объяснение
     const canPlay = lastDay >= 2;
     playBtn.hidden = !canPlay;
     hint.textContent = canPlay
