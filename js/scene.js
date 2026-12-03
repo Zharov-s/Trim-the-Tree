@@ -3,8 +3,8 @@
   два ближних дома с тёплыми окнами, фонарь, дымок из трубы и кошка на подоконнике.
   Окна живут своей жизнью: иногда в них зажигается и гаснет свет. В одном окне живёт Санта (santa.js).
 */
-import { el } from './tree.js';
-import { mulberry32 } from './random.js';
+import { el } from './tree.js?v=966b4469e6';
+import { mulberry32 } from './random.js?v=966b4469e6';
 
 export const SCENE = Object.freeze({ w: 800, h: 900 });
 /** На широком экране улица продолжается влево: небо, дальние крыши и фонари рисуются с этой координаты. */
@@ -97,11 +97,11 @@ function keepSantaInFrame(svg, onFit = () => {}) {
 export function buildScene(svg, { gsap, reduced }) {
   svg.setAttribute('viewBox', `0 0 ${SCENE.w} ${SCENE.h}`);
   svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
-  // луна держится в свободном небе: на широкой сцене правее карточки итога, на узкой - в левом углу
+  // луна держится в свободном небе: на широкой сцене правее карточки итога, на узкой - у левого края кадра
   let moon = null;
   const placeMoon = (x, visible) => {
     if (!moon) return;
-    const mx = visible > SCENE.w ? x + visible * 0.36 : 132;
+    const mx = x + visible * (visible > SCENE.w ? 0.36 : 0.2);
     moon.setAttribute('transform', `translate(${f(mx)} 118)`);
   };
   const rand = mulberry32(1225);

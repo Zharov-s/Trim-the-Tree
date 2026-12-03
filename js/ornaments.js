@@ -1,8 +1,8 @@
 /* Игрушки и именные шары: появление, снятие, покачивание от курсора и подписи к шарам. */
-import { el, insideTree, TREE_BOUNDS } from './tree.js';
-import { placeSlots } from './random.js';
-import { initials } from './data.js';
-import { MAX_TOYS } from './rules.js';
+import { el, insideTree, TREE_BOUNDS } from './tree.js?v=966b4469e6';
+import { placeSlots } from './random.js?v=966b4469e6';
+import { initials } from './data.js?v=966b4469e6';
+import { MAX_TOYS } from './rules.js?v=966b4469e6';
 
 const KINDS = ['ball', 'drop', 'ribbed', 'icicle', 'ball', 'ribbed'];
 const TONES = ['ivory', 'brass', 'platinum', 'ember', 'graphite'];

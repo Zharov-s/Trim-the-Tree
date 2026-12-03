@@ -1,7 +1,7 @@
 /* Что говорит Санта. Чистая функция: повод + состояние ёлки → короткая реплика. */
-import { nextMilestone, plural, formatRub, rubAt } from './rules.js';
-import { groupManagers } from './data.js';
-import { MONTH_GENITIVE, GOAL_RUB } from './config.js';
+import { nextMilestone, plural, formatRub, rubAt } from './rules.js?v=966b4469e6';
+import { groupManagers } from './data.js?v=966b4469e6';
+import { MONTH_GENITIVE, GOAL_RUB } from './config.js?v=966b4469e6';
 
 const pct = (n) => `${String(Math.round(n * 10) / 10).replace('.', ',')} %`;
 const firstName = (full) => {
@@ -12,7 +12,7 @@ const firstName = (full) => {
 /**
  * Реплики для повода. Первая - самая уместная, остальные - на случай, если её уже говорили.
  * @param {'hello'|'idle'|'click'|'toy'|'garland'|'decor'|'star'|'ball'|'day'} reason
- * @param {{ percent:number, balls:{name:string, amount:number}[], day?:number, live?:boolean, ballName?:string, goal?:number }} s
+ * @param {{ percent:number, balls:{name:string, amount:number}[], day?:number, filledDay?:number, live?:boolean, ballName?:string, goal?:number }} s
  * @returns {string[]}
  */
 export function linesFor(reason, s) {
@@ -55,7 +55,7 @@ export function linesFor(reason, s) {
       }
       lines.push('Проведите курсором по веткам: игрушки звенят.');
       lines.push('Я проверяю таблицу каждую минуту.');
-      if ((s.day ?? 0) >= 2) lines.push('Нажмите «Проиграть декабрь» - покажу, как всё было.');
+      if ((s.filledDay ?? s.day ?? 0) >= 2) lines.push('Нажмите «Проиграть декабрь» - покажу, как всё было.');
       return lines;
     }
   }

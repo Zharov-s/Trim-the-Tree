@@ -552,6 +552,8 @@ button.tally__item:active .tally__num { transform: scale(0.97); }
 }
 .days__bars span.is-past::after { background: rgba(23, 63, 47, 0.34); }
 .days__bars span.is-goal::after { background: var(--brass); }
+/* дни, за которые в таблице ещё нет цифр: столбик повторяет последний итог, штриховка - «ждём данных» */
+.days__bars span.is-pending::after { background: repeating-linear-gradient(-45deg, rgba(23, 63, 47, 0.26) 0 2px, rgba(23, 63, 47, 0.08) 2px 5px); }
 .days__bars span.is-current::after { background: var(--fir); }
 .days__range {
   position: absolute;
@@ -695,13 +697,14 @@ body.is-scrubbing .score__digits { color: var(--fir); }
     container-type: size;
   }
   .stage { position: absolute; inset: 0; height: auto; min-height: 0; border-radius: 28px; }
-  /* ёлка стоит между карточкой итога и домом Санты (дом - примерно 28 % высоты сцены), над полосой декабря */
+  /* ёлка стоит между карточкой итога и домом Санты (дом - примерно 28 % высоты сцены) и упирается
+     в полосу декабря; справа оставлен запас, поэтому ёлка сдвинута ближе к карточке, а не висит посередине */
   .app .stage .tree-svg,
   .app .stage.is-wide .tree-svg {
     left: calc(var(--hud-w) + var(--edge) * 2);
-    top: 8px;
-    width: calc(100% - var(--hud-w) - var(--edge) * 2 - 28cqh);
-    height: calc(100% - var(--dock-h) - var(--edge) * 2 - 8px);
+    top: 0;
+    width: calc(100% - var(--hud-w) - var(--edge) * 2 - 28cqh - 7cqw);
+    height: calc(100% - var(--dock-h) - var(--edge) - 2px);
   }
   .toast { bottom: calc(var(--dock-h) + var(--edge) * 2); }
 

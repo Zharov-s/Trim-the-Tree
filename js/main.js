@@ -1,17 +1,17 @@
 /* Сборка страницы: данные из таблицы → состояние ёлки → анимации, звук и панель. */
-import { REFRESH_MS } from './config.js';
-import { loadSnapshot, readCachedSnapshot, groupManagers } from './data.js';
-import { decorFor, percentOnDay, plural } from './rules.js';
-import { buildTree } from './tree.js';
-import { createOrnaments } from './ornaments.js';
-import { createSound } from './sound.js';
-import { createPanel } from './panel.js';
-import { createTimeline } from './timeline.js';
-import { createDrawer } from './drawer.js';
-import { buildScene } from './scene.js';
-import { createSanta } from './santa.js';
-import { createSnow } from './snow.js';
-import { linesFor, pickLine } from './santa-lines.js';
+import { REFRESH_MS, MONTH_GENITIVE } from './config.js?v=966b4469e6';
+import { loadSnapshot, readCachedSnapshot, groupManagers } from './data.js?v=966b4469e6';
+import { decorFor, percentOnDay, plural } from './rules.js?v=966b4469e6';
+import { buildTree } from './tree.js?v=966b4469e6';
+import { createOrnaments } from './ornaments.js?v=966b4469e6';
+import { createSound } from './sound.js?v=966b4469e6';
+import { createPanel } from './panel.js?v=966b4469e6';
+import { createTimeline } from './timeline.js?v=966b4469e6';
+import { createDrawer } from './drawer.js?v=966b4469e6';
+import { buildScene } from './scene.js?v=966b4469e6';
+import { createSanta } from './santa.js?v=966b4469e6';
+import { createSnow } from './snow.js?v=966b4469e6';
+import { linesFor, pickLine } from './santa-lines.js?v=966b4469e6';
 
 const $ = (s) => document.querySelector(s);
 const gsap = window.gsap ?? null;
@@ -30,14 +30,21 @@ const sound = createSound();
 const scene = buildScene($('[data-scene]'), { gsap, reduced });
 createSnow($('[data-snow]'), stage, { reduced });
 const tree = buildTree(svg, gsap, reduced);
-// широкая сцена: ёлка левее, справа остаётся дом Санты и место для его реплик
+// широкая сцена: ёлка левее, справа остаётся дом Санты и место для его реплик;
+// в раскладке на весь экран место под ёлку задаёт вёрстка, и рамка у неё плотнее
 const WIDE_STAGE = 480;
-new ResizeObserver(([entry]) => {
-  const wide = entry.contentRect.width >= WIDE_STAGE;
-  if (stage.classList.contains('is-wide') === wide && svg.hasAttribute('viewBox')) return;
+const SCENE_LAYOUT = matchMedia('(min-width: 1024px) and (min-height: 620px)');
+let frameMode = '';
+function fitTree() {
+  const wide = stage.clientWidth >= WIDE_STAGE;
   stage.classList.toggle('is-wide', wide);
-  tree.setFrame(wide);
-}).observe(stage);
+  const mode = SCENE_LAYOUT.matches ? 'scene' : wide ? 'wide' : 'narrow';
+  if (mode === frameMode) return;
+  frameMode = mode;
+  tree.setFrame(mode);
+}
+new ResizeObserver(fitTree).observe(stage);
+SCENE_LAYOUT.addEventListener('change', fitTree);
 const ornaments = createOrnaments(tree, { gsap, reduced, sound, tooltip, svg });
 const panel = createPanel(document, {
   gsap, reduced,
@@ -68,7 +75,7 @@ const santa = createSanta(scene.santaSlot, {
   gsap, reduced, sound, stage, linesFor, pickLine,
   avoid: (rect) => tree.overlaps(rect) || coversCard(rect),
   bubble: $('[data-santa-bubble]'),
-  getContext: () => ({ ...view, balls: snapshot?.balls ?? [], goal: snapshot?.goal }),
+  getContext: () => ({ ...view, filledDay: snapshot?.lastDay ?? 0, balls: snapshot?.balls ?? [], goal: snapshot?.goal }),
 });
 
 /* ------------------------------------------------------------------ состояние ёлки */
@@ -77,7 +84,7 @@ const santa = createSanta(scene.santaSlot, {
  * Приводит ёлку и панель к проценту. Новые игрушки подвешиваются по одной; вехи (гирлянда, банты, звезда)
  * срабатывают в тот момент, когда появляется игрушка их процента.
  */
-function show(percent, { day = snapshot?.lastDay ?? 1, live = true, playing = false, instant = false } = {}) {
+function show(percent, { day = timeline.today, live = true, playing = false, instant = false } = {}) {
   const d = decorFor(percent);
   const animate = !instant && !reduced;
   const gap = playing ? 0.05 : 0.15;
@@ -201,7 +208,11 @@ async function refresh({ first = false, startDelay = 0 } = {}) {
     if (changed || first) applySnapshot(next, { first: first || !ready, startDelay });
     else snapshot = { ...snapshot, at: next.at };
     ready = true;
-    setStatus(`Обновлено в ${time(next.at)}`);
+    // таблицу заполняют не каждый день: честно говорим, по какое число в ней цифры
+    const behind = snapshot.lastDay > 0 && timeline.today > snapshot.lastDay;
+    setStatus(behind
+      ? `Обновлено в ${time(next.at)}. В таблице цифры по ${snapshot.lastDay} ${MONTH_GENITIVE}`
+      : `Обновлено в ${time(next.at)}`);
   } catch (err) {
     const cached = snapshot ?? readCachedSnapshot();
     const msg = err instanceof Error ? err.message : 'Таблица недоступна';

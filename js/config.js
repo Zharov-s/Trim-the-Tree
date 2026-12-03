@@ -10,6 +10,7 @@ export const SHEETS = Object.freeze({
 
 export const MONTH_LABEL = 'декабрь';
 export const MONTH_GENITIVE = 'декабря';
+export const MONTH_INDEX = 11; // месяц таблицы по календарю: 0 - январь, 11 - декабрь
 export const DAYS_IN_MONTH = 31; // если в таблице другое число дней, берём из таблицы
 
 /**

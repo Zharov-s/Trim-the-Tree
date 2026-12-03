@@ -12,8 +12,16 @@ const TIERS = [
   { top: 480, bottom: 676, th: 116, bh: 270, n: 7 },
 ];
 const STAR = { x: VIEW.cx, y: 86, R: 34, r: 14 };
-/** Поля вокруг ёлки в рамке svg: на широкой сцене ёлка стоит левее и крупнее, справа - дом Санты. */
-const PAD = Object.freeze({ x: 70, xWide: 16, top: 120, bottom: 14 });
+/**
+ * Поля вокруг ёлки в рамке svg. narrow - узкая сцена, ёлке нужен воздух по бокам; wide - сцена пошире,
+ * справа дом Санты; scene - раскладка на весь экран: место для ёлки уже отмерено вёрсткой,
+ * поэтому сверху остаётся только запас под лучи звезды, и ёлка выходит крупнее.
+ */
+const FRAMES = Object.freeze({
+  narrow: { x: 70, top: 120, bottom: 14 },
+  wide: { x: 16, top: 120, bottom: 14 },
+  scene: { x: 16, top: 30, bottom: 14 },
+});
 
 /** Создаёт SVG-элемент с атрибутами. */
 export function el(name, attrs = {}, parent) {
@@ -192,11 +200,12 @@ function buildBow(parent, x, y, flip) {
  */
 export function buildTree(svg, gsap, reduced) {
   // рамка шире самой ёлки: вокруг остаётся воздух, видны дома и окно Санты
-  const setFrame = (wide) => {
-    const px = wide ? PAD.xWide : PAD.x;
-    svg.setAttribute('viewBox', `${-px} ${-PAD.top} ${VIEW.w + px * 2} ${VIEW.h + PAD.top + PAD.bottom}`);
+  /** @param {'narrow'|'wide'|'scene'} mode */
+  const setFrame = (mode) => {
+    const pad = FRAMES[mode] ?? FRAMES.narrow;
+    svg.setAttribute('viewBox', `${-pad.x} ${-pad.top} ${VIEW.w + pad.x * 2} ${VIEW.h + pad.top + pad.bottom}`);
   };
-  setFrame(false);
+  setFrame('narrow');
   svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
   const root = el('g', { class: 'tree' }, svg);
   const trunk = el('path', { d: 'M287 664 L313 664 L317 730 L283 730 Z', class: 'tree__trunk' }, root);

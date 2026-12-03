@@ -1,5 +1,5 @@
 /* Что висит на ёлке при данном проценте. Чистые функции: процент → набор украшений. */
-import { RULES } from './config.js';
+import { RULES } from './config.js?v=966b4469e6';
 
 export const MAX_TOYS = Math.floor(RULES.starAt / RULES.toyStep);
 
@@ -47,6 +47,25 @@ export function percentOnDay(days, day) {
     if (d.percent !== null) value = d.percent;
   }
   return value;
+}
+
+/**
+ * Какой день месяца сейчас. В месяце таблицы это число календаря, даже если таблицу ещё не заполнили
+ * за последние дни: нарастающий итог не убывает, поэтому до новых цифр эти дни показывают последний итог.
+ * Вне месяца таблицы (или если таблица ушла вперёд календаря) - последний заполненный день.
+ * @param {{ lastDay:number, monthDays:number, monthIndex:number, now?:Date }} v
+ * @returns {number}
+ */
+export function currentDay({ lastDay, monthDays, monthIndex, now = new Date() }) {
+  const filled = Math.max(1, Math.min(monthDays, lastDay || 1));
+  if (now.getMonth() !== monthIndex) return filled;
+  return Math.max(filled, Math.min(monthDays, now.getDate()));
+}
+
+/** «2 декабря» или «2-3 декабря»: дни после последнего заполненного до сегодняшнего. */
+export function pendingDays(lastDay, today, genitive) {
+  if (today <= lastDay) return '';
+  return lastDay + 1 === today ? `${today} ${genitive}` : `${lastDay + 1}-${today} ${genitive}`;
 }
 
 /** Русское склонение: 1 игрушка, 2 игрушки, 5 игрушек. */

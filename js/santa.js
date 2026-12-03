@@ -3,8 +3,8 @@
   машет рукой, моргает, следит глазами за курсором и говорит: реплика печатается в облачке,
   рот двигается в такт, на каждые несколько букв - тихий «бип». Клик по окну - следующая реплика.
 */
-import { el } from './tree.js';
-import { SANTA_WINDOW } from './scene.js';
+import { el } from './tree.js?v=966b4469e6';
+import { SANTA_WINDOW } from './scene.js?v=966b4469e6';
 
 const PRIORITY = { star: 5, decor: 4, garland: 4, ball: 3, hello: 2, toy: 1, day: 1, click: 6, idle: 0 };
 const TYPE_MS = 26;

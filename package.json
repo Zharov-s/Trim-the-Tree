@@ -6,6 +6,7 @@
   "description": "Ёлка продаж: игровая визуализация выполнения цели месяца из Google-таблицы",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "start": "python3 -m http.server 4321"
+    "start": "python3 -m http.server 4321",
+    "stamp": "node scripts/stamp.mjs"
   }
 }

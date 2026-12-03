@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCsv, parsePercent, parseAmount, parseDay, readProgress, readPayments, groupManagers, initials } from '../js/data.js';
-import { decorFor, nextMilestone, percentOnDay, plural, MAX_TOYS } from '../js/rules.js';
+import { decorFor, nextMilestone, percentOnDay, plural, MAX_TOYS, currentDay, pendingDays } from '../js/rules.js';
 import { placeSlots, mulberry32 } from '../js/random.js';
 import { formatRub, rubAt } from '../js/rules.js';
 import { GOAL_RUB } from '../js/config.js';
@@ -158,4 +158,19 @@ test('pickLine avoids repeating the last line', () => {
   assert.equal(pickLine(['а', 'б'], 'а', 0), 'б');
   assert.equal(pickLine(['а'], 'а', 3), 'а');
   assert.equal(pickLine([], null, 0), '');
+});
+
+test('currentDay follows the calendar inside the sheet month and never goes behind the sheet', () => {
+  const dec3 = new Date(2026, 11, 3, 16, 49);
+  assert.equal(currentDay({ lastDay: 1, monthDays: 31, monthIndex: 11, now: dec3 }), 3);
+  assert.equal(currentDay({ lastDay: 5, monthDays: 31, monthIndex: 11, now: dec3 }), 5);
+  assert.equal(currentDay({ lastDay: 0, monthDays: 31, monthIndex: 11, now: dec3 }), 3);
+  assert.equal(currentDay({ lastDay: 20, monthDays: 30, monthIndex: 11, now: new Date(2026, 11, 31) }), 30);
+  assert.equal(currentDay({ lastDay: 4, monthDays: 31, monthIndex: 11, now: new Date(2027, 0, 2) }), 4);
+});
+
+test('pendingDays names the days the sheet has not caught up with yet', () => {
+  assert.equal(pendingDays(1, 3, 'декабря'), '2-3 декабря');
+  assert.equal(pendingDays(2, 3, 'декабря'), '3 декабря');
+  assert.equal(pendingDays(3, 3, 'декабря'), '');
 });
