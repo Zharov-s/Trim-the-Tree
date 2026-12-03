@@ -7,6 +7,7 @@ import { createOrnaments } from './ornaments.js';
 import { createSound } from './sound.js';
 import { createPanel } from './panel.js';
 import { createTimeline } from './timeline.js';
+import { createDrawer } from './drawer.js';
 import { buildScene } from './scene.js';
 import { createSanta } from './santa.js';
 import { createSnow } from './snow.js';
@@ -55,9 +56,17 @@ let shownToys = 0;
 let ready = false;
 const view = { percent: 0, day: 1, live: true };
 
+const drawer = createDrawer(document, { sound, reduced });
+
+// на широком экране карточки лежат поверх сцены: облачко Санты не должно их закрывать
+const cards = ['.hud', '.dock', '[data-drawer]'].map((s) => $(s)).filter(Boolean);
+const floatingCard = (node) => getComputedStyle(node).position === 'absolute' && (!node.hasAttribute('data-drawer') || drawer.open);
+const hits = (r, b) => r.left < b.right && r.left + r.width > b.left && r.top < b.bottom && r.top + r.height > b.top;
+const coversCard = (rect) => cards.some((node) => floatingCard(node) && hits(rect, node.getBoundingClientRect()));
+
 const santa = createSanta(scene.santaSlot, {
   gsap, reduced, sound, stage, linesFor, pickLine,
-  avoid: (rect) => tree.overlaps(rect),
+  avoid: (rect) => tree.overlaps(rect) || coversCard(rect),
   bubble: $('[data-santa-bubble]'),
   getContext: () => ({ ...view, balls: snapshot?.balls ?? [], goal: snapshot?.goal }),
 });
@@ -253,7 +262,7 @@ const cached = readCachedSnapshot();
 panel.render({ percent: 0, decor: decorFor(0), balls: 0, managers: cached ? groupManagers(cached.balls) : [], day: 1, live: true, instant: true, goal: cached?.goal });
 
 if (gsap && !reduced) {
-  gsap.from('.masthead > *, .score, .rail, .tally, .month, .people, .rules', {
+  gsap.from('.masthead > *, .hud, .dock', {
     y: 16, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07, delay: 0.15, clearProps: 'transform,opacity',
   });
 }

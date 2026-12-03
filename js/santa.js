@@ -157,6 +157,7 @@ export function createSanta(slot, { gsap, reduced, sound, bubble, stage, getCont
       { side: 'left', x: r.left - 16 - bw, y: r.top + 8 },
       { side: 'below', x: besideX, y: r.bottom + 18 },
       { side: 'above', x: besideX, y: r.top - 16 - bh },
+      { side: 'free', x: s.width - pad - bw, y: pad },
       { side: 'free', x: pad, y: pad },
     ];
     const fits = (o) => o.x >= pad - 0.5 && o.y >= pad - 0.5 && o.x + bw <= s.width - pad + 0.5 && o.y + bh <= s.height - pad;

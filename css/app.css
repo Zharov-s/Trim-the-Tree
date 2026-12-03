@@ -88,19 +88,16 @@ a:hover { text-decoration-color: currentColor; }
 [data-refresh].is-loading svg { animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* ===================================================================== раскладка */
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
-  gap: clamp(24px, 4vw, 72px);
-  align-items: start;
-}
+/* ===================================================================== раскладка
+   Узкий экран: ёлка сверху, ниже итог, декабрь по дням, шары и правила - одной лентой.
+   Широкий экран (см. конец файла): улица на весь экран, итог и декабрь лежат на ней карточками,
+   шары и правила выезжают шторкой справа. Страница при этом не прокручивается. */
+.app { display: grid; gap: 8px; }
 .stage {
-  position: sticky;
-  top: 12px;
-  height: min(calc(100svh - 96px), 900px);
-  min-height: 560px;
-  border-radius: 28px;
+  position: relative;
+  height: min(76svh, 660px);
+  min-height: 440px;
+  border-radius: 22px;
   overflow: hidden;
   isolation: isolate;
   background: var(--night);
@@ -226,12 +223,13 @@ a:hover { text-decoration-color: currentColor; }
 .santa-bubble[data-side='free']::after { display: none; }
 .santa-bubble__who { font-size: var(--text-xs); font-weight: 600; color: var(--santa-red); }
 .santa-bubble__text { min-height: 1.4em; font-size: var(--text-base); font-weight: 500; line-height: 1.4; letter-spacing: -0.005em; text-wrap: pretty; }
-.panel {
+.app {
   --panel-rule: 1px solid var(--hair);
   --panel-step: clamp(28px, 3.2vw, 40px);
-  padding: clamp(4px, 2vh, 28px) 0 32px;
-  min-width: 0;
 }
+.hud { padding-top: 20px; min-width: 0; }
+.drawer { min-width: 0; padding-bottom: 8px; }
+.drawer__close { display: none; }
 
 /* ===================================================================== ёлка */
 .tier__body { stroke: none; }
@@ -417,16 +415,55 @@ a:hover { text-decoration-color: currentColor; }
 
 /* итоги */
 .tally { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: var(--panel-rule); border-bottom: var(--panel-rule); }
-.tally__item { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 6px; padding: 18px 16px 18px 0; min-width: 0; }
+.tally__item { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 16px 16px 0; min-width: 0; }
 .tally__item + .tally__item { padding-left: 20px; border-left: var(--panel-rule); }
-.tally__num { font: 300 48px/1 var(--digits); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.tally__num { font: 300 44px/1 var(--digits); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .tally__item--balls .tally__num { color: var(--berry); }
-.tally dt { font-size: var(--text-sm); color: var(--ink-2); }
+.tally__word { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: var(--text-sm); color: var(--ink-2); }
+/* счётчик шаров - это и кнопка: открывает список менеджеров */
+button.tally__item { margin: 0; border: 0; border-left: var(--panel-rule); border-radius: 0; background: none; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.tally__item:focus-visible { outline-offset: -2px; border-radius: 10px; }
+.tally__arrow { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--normal) var(--ease-spring); }
+button.tally__item:hover .tally__word { color: var(--ink); }
+button.tally__item:hover .tally__arrow { transform: translateX(3px); }
+button.tally__item:active .tally__num { transform: scale(0.97); }
+.tally__item--balls .tally__num { transition: transform 120ms var(--ease-out); transform-origin: left bottom; }
+
+.hud__more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--panel-rule);
+  background: none;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hud__more::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-top: 1.6px solid var(--ink-3);
+  border-right: 1.6px solid var(--ink-3);
+  rotate: 45deg;
+  transition: transform var(--normal) var(--ease-spring), border-color var(--fast);
+}
+.hud__more:hover::after { transform: translate(2px, -2px); border-color: var(--ink); }
+.hud__more:focus-visible { outline-offset: 2px; }
 
 /* ===================================================================== декабрь по дням */
 /* разделы панели: одна линия сверху и одинаковый шаг, чтобы группы читались без карточек */
 .month { margin-top: var(--panel-step); }
 .people, .rules { margin-top: var(--panel-step); padding-top: var(--panel-step); border-top: var(--panel-rule); }
+.people h2:focus, .rules h2:focus { outline: none; }
 .month h2, .people h2, .rules h2 { font-size: var(--text-lg); font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; }
 .month__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px 20px; flex-wrap: wrap; }
 .month__title { flex: 1 1 240px; min-width: 0; }
@@ -640,11 +677,137 @@ body.is-scrubbing .score__digits { color: var(--fir); }
 
 
 /* ===================================================================== узкие экраны */
-@media (max-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .stage { position: relative; top: auto; height: min(78svh, 660px); min-height: 460px; border-radius: 22px; }
-  .panel { padding-top: 0; }
+@media (max-width: 1023px) {
   :root { --text-hero: clamp(104px, 30vw, 168px); }
+}
+
+/* ===================================================================== широкий экран: всё на одной сцене */
+@media (min-width: 1024px) and (min-height: 620px) {
+  .page { height: 100svh; display: flex; flex-direction: column; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .app {
+    --edge: 16px;
+    --hud-w: clamp(300px, 25vw, 360px);
+    --dock-h: clamp(124px, 17svh, 156px);
+    position: relative;
+    display: block;
+    flex: 1;
+    min-height: 0;
+    container-type: size;
+  }
+  .stage { position: absolute; inset: 0; height: auto; min-height: 0; border-radius: 28px; }
+  /* ёлка стоит между карточкой итога и домом Санты (дом - примерно 28 % высоты сцены), над полосой декабря */
+  .app .stage .tree-svg,
+  .app .stage.is-wide .tree-svg {
+    left: calc(var(--hud-w) + var(--edge) * 2);
+    top: 8px;
+    width: calc(100% - var(--hud-w) - var(--edge) * 2 - 28cqh);
+    height: calc(100% - var(--dock-h) - var(--edge) * 2 - 8px);
+  }
+  .toast { bottom: calc(var(--dock-h) + var(--edge) * 2); }
+
+  .hud, .dock, .drawer {
+    position: absolute;
+    z-index: 4;
+    margin: 0;
+    border-radius: 22px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: var(--float);
+  }
+
+  .hud {
+    left: var(--edge);
+    top: var(--edge);
+    width: var(--hud-w);
+    max-height: calc(100% - var(--dock-h) - var(--edge) * 3);
+    padding: 22px 24px 10px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .hud .score__num { font-size: clamp(64px, 13cqh, 124px); }
+  .hud .score__caption { margin-top: 4px; font-size: var(--text-base); }
+  .hud .score__goal { margin-top: 12px; }
+  .hud .rail { margin-top: 30px; padding-bottom: 40px; }
+  .hud .tally__num { font-size: clamp(32px, 5cqh, 40px); }
+  .hud .tally__item { padding-block: 12px; }
+  .hud .hud__more { border-bottom: 0; }
+
+  .dock {
+    left: var(--edge);
+    right: var(--edge);
+    bottom: var(--edge);
+    height: var(--dock-h);
+    padding: 18px 24px 14px;
+    display: grid;
+    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: clamp(20px, 2.4vw, 36px);
+  }
+  .dock .month__head { display: contents; }
+  .dock .month__title { grid-column: 1; grid-row: 1 / 3; align-self: start; }
+  .dock h2 { font-size: var(--text-base); }
+  .dock .month__hint { font-size: var(--text-xs); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+  .dock .month__actions { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+  .dock .days { grid-column: 2; grid-row: 1; height: auto; margin-top: 0; }
+  .dock .days__axis { grid-column: 2; grid-row: 2; margin-top: 6px; }
+
+  .drawer {
+    z-index: 5;
+    top: var(--edge);
+    right: var(--edge);
+    bottom: var(--edge);
+    width: min(400px, 38%);
+    padding: 0 24px 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    opacity: 0;
+    transform: translateX(14px);
+    visibility: hidden;
+    transition: transform 420ms var(--ease-out), opacity 240ms ease, visibility 0s linear 420ms;
+  }
+  .drawer[data-open='true'] { opacity: 1; transform: none; visibility: visible; transition: transform 420ms var(--ease-out), opacity 200ms ease, visibility 0s; }
+  .drawer__close {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin: 14px -12px 0 auto;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background-color var(--fast), color var(--fast);
+  }
+  .drawer__close:hover { background: var(--hair-soft); color: var(--ink); }
+  .drawer__close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .drawer .people { margin-top: -26px; padding-top: 0; border-top: 0; }
+  .drawer .people h2 { padding-right: 40px; }
+  .drawer .person__btn { margin: 0 -10px 0 -8px; }
+  /* окно Санты под открытой шторкой: его реплики подождут */
+  .app:has(.drawer[data-open='true']) .santa-bubble { visibility: hidden; }
+}
+
+/* невысокий экран ноутбука: карточки плотнее, чтобы итог помещался целиком */
+@media (min-width: 1024px) and (min-height: 620px) and (max-height: 780px) {
+  .app { --edge: 12px; }
+  .hud { padding: 16px 20px 4px; }
+  .hud .score__num { font-size: clamp(56px, 12cqh, 96px); }
+  .hud .score__goal { margin-top: 8px; }
+  .hud .score__done { font-size: 24px; }
+  .hud .rail { margin-top: 24px; padding-bottom: 34px; }
+  .hud .tally__item { padding-block: 9px; gap: 4px; }
+  .hud .hud__more { min-height: 40px; }
+  .dock { padding: 14px 20px 10px; }
+}
+
+@media (min-width: 1024px) and (min-height: 620px) and (prefers-reduced-transparency: reduce) {
+  .hud, .dock, .drawer { background: var(--ground); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (max-width: 480px) {
   .icon-btn__label { display: none; }

@@ -201,8 +201,8 @@ export function buildTree(svg, gsap, reduced) {
   const root = el('g', { class: 'tree' }, svg);
   const trunk = el('path', { d: 'M287 664 L313 664 L317 730 L283 730 Z', class: 'tree__trunk' }, root);
   // сугроб: уходит за края и вниз, чтобы ёлка стояла в снегу при любой ширине сцены
-  el('path', { d: 'M-900 722 C-500 706 -120 716 120 712 C230 708 260 700 300 702 C350 704 390 712 520 714 C800 718 1100 704 1500 716 V1800 H-900 Z', class: 'drift drift--back' }, root);
-  el('path', { d: 'M-900 738 C-560 728 -200 736 60 730 C180 727 240 718 300 719 C380 720 430 730 600 731 C900 734 1200 724 1500 734 V1800 H-900 Z', class: 'drift' }, root);
+  el('path', { d: 'M-1600 722 C-500 706 -120 716 120 712 C230 708 260 700 300 702 C350 704 390 712 520 714 C800 718 1100 704 2200 716 V1800 H-1600 Z', class: 'drift drift--back' }, root);
+  el('path', { d: 'M-1600 738 C-560 728 -200 736 60 730 C180 727 240 718 300 719 C380 720 430 730 600 731 C900 734 1200 724 2200 734 V1800 H-1600 Z', class: 'drift' }, root);
 
   // тень ёлки на снегу
   el('ellipse', { cx: VIEW.cx, cy: 728, rx: 250, ry: 11, class: 'tree__shadow' }, root);

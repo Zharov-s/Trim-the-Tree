@@ -7,6 +7,8 @@ import { el } from './tree.js';
 import { mulberry32 } from './random.js';
 
 export const SCENE = Object.freeze({ w: 800, h: 900 });
+/** На широком экране улица продолжается влево: небо, дальние крыши и фонари рисуются с этой координаты. */
+const SCENE_LEFT = -1100;
 /** Окно Санты: левый верхний угол проёма и его размер. */
 export const SANTA_WINDOW = Object.freeze({ x: 588, y: 292, w: 82, h: 104 });
 
@@ -73,14 +75,20 @@ function building(parent, { x, w, top, roofPeak, peakX, tone, rows, cols, winW, 
  * В узкой сцене обрезка по центру срезала бы окно Санты. Сдвигаем кадр вправо
  * ровно настолько, чтобы окно с запасом оставалось видно.
  */
-function keepSantaInFrame(svg) {
+/** Подгоняет кадр под размер сцены; onFit получает левый край и ширину видимой части улицы. */
+function keepSantaInFrame(svg, onFit = () => {}) {
   const fit = () => {
     const { width, height } = svg.getBoundingClientRect();
     if (!width || !height) return;
-    const visible = Math.min(SCENE.w, width / Math.max(width / SCENE.w, height / SCENE.h));
-    const need = SANTA_WINDOW.x + SANTA_WINDOW.w + 24;
-    const x = Math.max(0, Math.min(SCENE.w - visible, Math.max(SCENE.w / 2 - visible / 2, need - visible)));
+    // сцена всегда видна во всю высоту; на широком экране дом Санты прижат к правому краю, а улица тянется влево
+    const visible = Math.min(SCENE.w - SCENE_LEFT, (width / height) * SCENE.h);
+    let x = SCENE.w - visible;
+    if (visible < SCENE.w) {
+      const need = SANTA_WINDOW.x + SANTA_WINDOW.w + 24;
+      x = Math.max(0, Math.min(SCENE.w - visible, Math.max(SCENE.w / 2 - visible / 2, need - visible)));
+    }
     svg.setAttribute('viewBox', `${x.toFixed(1)} 0 ${visible.toFixed(1)} ${SCENE.h}`);
+    onFit(x, visible);
   };
   new ResizeObserver(fit).observe(svg);
   fit();
@@ -89,17 +97,24 @@ function keepSantaInFrame(svg) {
 export function buildScene(svg, { gsap, reduced }) {
   svg.setAttribute('viewBox', `0 0 ${SCENE.w} ${SCENE.h}`);
   svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
-  keepSantaInFrame(svg);
+  // луна держится в свободном небе: на широкой сцене правее карточки итога, на узкой - в левом углу
+  let moon = null;
+  const placeMoon = (x, visible) => {
+    if (!moon) return;
+    const mx = visible > SCENE.w ? x + visible * 0.36 : 132;
+    moon.setAttribute('transform', `translate(${f(mx)} 118)`);
+  };
   const rand = mulberry32(1225);
 
-  el('rect', { width: SCENE.w, height: SCENE.h, class: 'sky' }, svg);
+  el('rect', { x: SCENE_LEFT, width: SCENE.w - SCENE_LEFT, height: SCENE.h, class: 'sky' }, svg);
 
   const stars = el('g', { class: 'stars' }, svg);
-  const starDots = Array.from({ length: 34 }, () => el('circle', {
-    cx: f(rand() * SCENE.w), cy: f(rand() * 330), r: f(0.7 + rand() * 1.1), class: 'star-dot',
+  const starDots = Array.from({ length: 78 }, () => el('circle', {
+    cx: f(SCENE_LEFT + rand() * (SCENE.w - SCENE_LEFT)), cy: f(rand() * 330), r: f(0.7 + rand() * 1.1), class: 'star-dot',
   }, stars));
 
-  const moon = el('g', { class: 'moon', transform: 'translate(132 118)' }, svg);
+  moon = el('g', { class: 'moon', transform: 'translate(132 118)' }, svg);
+  keepSantaInFrame(svg, placeMoon);
   el('circle', { r: 27, class: 'moon__disc' }, moon);
   el('circle', { cx: 11, cy: -8, r: 25, class: 'moon__bite' }, moon);
   el('circle', { cx: -16, cy: 6, r: 3.4, class: 'moon__crater' }, moon);
@@ -107,7 +122,7 @@ export function buildScene(svg, { gsap, reduced }) {
 
   // дальние крыши
   const far = el('g', { class: 'far' }, svg);
-  let fx = -60;
+  let fx = SCENE_LEFT - 60;
   while (fx < SCENE.w + 60) {
     const w = 70 + rand() * 90;
     const top = 400 + rand() * 120;
@@ -123,13 +138,15 @@ export function buildScene(svg, { gsap, reduced }) {
     fx += w + 4;
   }
 
-  // фонарь слева
-  const lamp = el('g', { class: 'lamp', transform: 'translate(226 0)' }, svg);
-  el('rect', { x: -3, y: 600, width: 6, height: 300, class: 'lamp__post' }, lamp);
-  el('path', { d: 'M-15 566 H15 L11 600 H-11 Z', class: 'lamp__glass' }, lamp);
-  el('path', { d: 'M-19 566 H19 L0 548 Z', class: 'lamp__hood' }, lamp);
-  el('path', { d: 'M-21 567 Q0 544 21 567 Q10 560 0 561 Q-10 560 -21 567 Z', class: 'snow-cap' }, lamp);
-  el('rect', { x: -9, y: 600, width: 18, height: 5, class: 'lamp__post' }, lamp);
+  // фонари вдоль улицы: ближний у левого дома и ещё два дальше, на широком экране
+  for (const lx of [226, -330, -860]) {
+    const lamp = el('g', { class: 'lamp', transform: `translate(${lx} 0)` }, svg);
+    el('rect', { x: -3, y: 600, width: 6, height: 300, class: 'lamp__post' }, lamp);
+    el('path', { d: 'M-15 566 H15 L11 600 H-11 Z', class: 'lamp__glass' }, lamp);
+    el('path', { d: 'M-19 566 H19 L0 548 Z', class: 'lamp__hood' }, lamp);
+    el('path', { d: 'M-21 567 Q0 544 21 567 Q10 560 0 561 Q-10 560 -21 567 Z', class: 'snow-cap' }, lamp);
+    el('rect', { x: -9, y: 600, width: 18, height: 5, class: 'lamp__post' }, lamp);
+  }
 
   const left = building(svg, {
     x: -40, w: 240, top: 440, roofPeak: 372, peakX: 70, tone: 'left', rows: 3, cols: 2,

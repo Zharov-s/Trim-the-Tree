@@ -1,4 +1,4 @@
-/* Правая колонка: крупный процент, шкала с вехами, счётчики, менеджеры и правила. */
+/* Итог и списки: крупный процент, шкала с вехами, счётчики, менеджеры и правила. */
 import { rollTo } from './odometer.js';
 import { MAX_TOYS, nextMilestone, plural, formatRub, rubAt } from './rules.js';
 import { initials } from './data.js';
