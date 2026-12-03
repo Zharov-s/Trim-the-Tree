@@ -29,6 +29,14 @@ const sound = createSound();
 const scene = buildScene($('[data-scene]'), { gsap, reduced });
 createSnow($('[data-snow]'), stage, { reduced });
 const tree = buildTree(svg, gsap, reduced);
+// широкая сцена: ёлка левее, справа остаётся дом Санты и место для его реплик
+const WIDE_STAGE = 480;
+new ResizeObserver(([entry]) => {
+  const wide = entry.contentRect.width >= WIDE_STAGE;
+  if (stage.classList.contains('is-wide') === wide && svg.hasAttribute('viewBox')) return;
+  stage.classList.toggle('is-wide', wide);
+  tree.setFrame(wide);
+}).observe(stage);
 const ornaments = createOrnaments(tree, { gsap, reduced, sound, tooltip, svg });
 const panel = createPanel(document, {
   gsap, reduced,
@@ -49,6 +57,7 @@ const view = { percent: 0, day: 1, live: true };
 
 const santa = createSanta(scene.santaSlot, {
   gsap, reduced, sound, stage, linesFor, pickLine,
+  avoid: (rect) => tree.overlaps(rect),
   bubble: $('[data-santa-bubble]'),
   getContext: () => ({ ...view, balls: snapshot?.balls ?? [], goal: snapshot?.goal }),
 });

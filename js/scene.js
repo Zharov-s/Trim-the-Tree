@@ -37,7 +37,18 @@ function building(parent, { x, w, top, roofPeak, peakX, tone, rows, cols, winW, 
   const g = el('g', { class: `house house--${tone}` }, parent);
   const px = peakX ?? x + w / 2;
   el('path', { d: `M${x} ${top} L${f(px)} ${roofPeak} L${x + w} ${top} L${x + w} ${SCENE.h} L${x} ${SCENE.h} Z`, class: 'house__wall' }, g);
+  // горизонтальные швы обшивки: фасад перестаёт быть плоской заливкой
+  for (let cy = top + 22; cy < SCENE.h; cy += 22) el('rect', { x, y: cy, width: w, height: 1.2, class: 'house__course' }, g);
   el('rect', { x: x - 6, y: top - 4, width: w + 12, height: 9, class: 'house__cornice' }, g);
+  // сосульки под карнизом
+  let ix = x + 4;
+  let icicles = '';
+  while (ix < x + w - 4) {
+    const len = 4 + rand() * 12;
+    icicles += `M${f(ix - 2.4)} ${top + 5} L${f(ix)} ${f(top + 5 + len)} L${f(ix + 2.4)} ${top + 5} Z `;
+    ix += 9 + rand() * 12;
+  }
+  el('path', { d: icicles.trim(), class: 'icicles' }, g);
   // снег на скатах крыши
   el('path', {
     d: `M${x - 8} ${top + 2} L${f(px)} ${roofPeak - 7} L${x + w + 8} ${top + 2} L${x + w + 2} ${top + 6} Q${f((px + x + w) / 2)} ${f((roofPeak + top) / 2 + 6)} ${f(px)} ${roofPeak + 5} Q${f((px + x) / 2)} ${f((roofPeak + top) / 2 + 9)} ${x - 2} ${top + 6} Z`,
@@ -91,6 +102,8 @@ export function buildScene(svg, { gsap, reduced }) {
   const moon = el('g', { class: 'moon', transform: 'translate(132 118)' }, svg);
   el('circle', { r: 27, class: 'moon__disc' }, moon);
   el('circle', { cx: 11, cy: -8, r: 25, class: 'moon__bite' }, moon);
+  el('circle', { cx: -16, cy: 6, r: 3.4, class: 'moon__crater' }, moon);
+  el('circle', { cx: -8, cy: 17, r: 2.2, class: 'moon__crater' }, moon);
 
   // дальние крыши
   const far = el('g', { class: 'far' }, svg);
@@ -131,6 +144,19 @@ export function buildScene(svg, { gsap, reduced }) {
   const smoke = el('g', { class: 'smoke' }, svg);
   const puffs = [0, 1, 2, 3].map(() => el('circle', { cx: 774, cy: 80, r: 9, class: 'smoke__puff' }, smoke));
 
+  // гирлянда через улицу: от карниза левого дома к стене дома Санты
+  const lights = el('g', { class: 'street-lights' }, svg);
+  const wire = el('path', { d: 'M196 438 Q372 468 552 300', class: 'street-lights__wire' }, lights);
+  const wireLen = wire.getTotalLength();
+  const bulbs = [];
+  const tones = ['brass', 'ivory', 'berry', 'ember', 'fir'];
+  for (let sAt = 10, i = 0; sAt < wireLen - 6; sAt += 21, i += 1) {
+    const pt = wire.getPointAtLength(sAt);
+    const b = el('g', { transform: `translate(${f(pt.x)} ${f(pt.y)})` }, lights);
+    el('rect', { x: -1.6, y: -0.5, width: 3.2, height: 3, rx: 0.6, class: 'street-lights__cap' }, b);
+    bulbs.push(el('ellipse', { cx: 0, cy: 5.4, rx: 3.1, ry: 4.2, class: `street-lights__bulb street-lights__bulb--${tones[i % tones.length]}` }, b));
+  }
+
   const right = building(svg, {
     x: 548, w: 320, top: 214, roofPeak: 118, peakX: 700, tone: 'right', rows: 5, cols: 3,
     winW: 82, winH: 104, gapX: 24, gapY: 52, startX: 588, startY: 136 + 156, rand, skip: ['0:0'],
@@ -146,6 +172,29 @@ export function buildScene(svg, { gsap, reduced }) {
   el('path', { d: 'M-12 0 C-13 -12 -9 -20 -2 -22 L-4 -30 L1 -25 L5 -25 L9 -30 L8 -21 C13 -18 13 -10 11 0 Z', class: 'cat__body' }, cat);
   const tail = el('path', { d: 'M9 -2 C18 -2 22 -8 20 -16', class: 'cat__tail' }, cat);
 
+  // венок на фронтоне дома Санты
+  const wreath = el('g', { class: 'wreath', transform: 'translate(700 172)' }, right.g);
+  el('circle', { r: 15, class: 'wreath__ring' }, wreath);
+  for (let k = 0; k < 12; k += 1) {
+    const a = (k / 12) * Math.PI * 2;
+    el('ellipse', { cx: f(Math.cos(a) * 15), cy: f(Math.sin(a) * 15), rx: 5.2, ry: 2.6, transform: `rotate(${f((a * 180) / Math.PI + 90)} ${f(Math.cos(a) * 15)} ${f(Math.sin(a) * 15)})`, class: `wreath__leaf wreath__leaf--${k % 2}` }, wreath);
+  }
+  [[-9, -11], [10, -10], [-13, 6], [12, 8], [3, 14]].forEach(([bx, by]) => el('circle', { cx: bx, cy: by, r: 2.2, class: 'wreath__berry' }, wreath));
+  el('path', { d: 'M0 15 C-6 9 -12 12 -9 17 C-7 20 -3 18 0 15 Z M0 15 C6 9 12 12 9 17 C7 20 3 18 0 15 Z M-1 16 L-5 27 L-2 25 L0 28 Z M1 16 L5 27 L2 25 L0 28 Z', class: 'wreath__bow' }, wreath);
+
+  // в паре окон — свои ёлочка и звезда: у каждой квартиры свой праздник
+  const decorate = (w, draw) => { w.light.style.opacity = '1'; w.on = true; draw(el('g', { class: 'win__decor' }, w.light)); };
+  const homes = right.wins.filter((w) => w !== catWin);
+  decorate(homes[4] ?? homes[0], (g) => {
+    el('path', { d: 'M41 58 L30 82 L52 82 Z M41 46 L33 66 L49 66 Z', class: 'win__tree' }, g);
+    el('rect', { x: 38.5, y: 82, width: 5, height: 6, class: 'win__tree' }, g);
+    el('rect', { x: 26, y: 88, width: 30, height: 16, rx: 2, class: 'win__table' }, g);
+  });
+  decorate(left.wins[1] ?? left.wins[0], (g) => {
+    el('line', { x1: 26, y1: 6, x2: 26, y2: 22, class: 'win__string' }, g);
+    el('path', { d: 'M26 22 L28.4 27.4 L34 28 L29.8 31.6 L31 37 L26 34.2 L21 37 L22.2 31.6 L18 28 L23.6 27.4 Z', class: 'win__star' }, g);
+  });
+
   /* ---------------- жизнь сцены ---------------- */
   const flickers = [];
   function start() {
@@ -160,6 +209,9 @@ export function buildScene(svg, { gsap, reduced }) {
       }));
     });
     flickers.push(gsap.to(tail, { rotation: 14, svgOrigin: '9 -2', duration: 1.6, repeat: -1, yoyo: true, ease: 'sine.inOut' }));
+    bulbs.forEach((b, i) => {
+      flickers.push(gsap.to(b, { opacity: 0.35, duration: 0.8 + (i % 4) * 0.3, repeat: -1, yoyo: true, ease: 'steps(3)', delay: (i * 0.41) % 2.6 }));
+    });
     // свет в окнах: раз в несколько секунд кто-то включает или выключает лампу
     const pool = [...left.wins, ...right.wins].filter((w) => w !== catWin);
     const toggle = () => {

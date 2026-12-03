@@ -12,7 +12,8 @@ const TIERS = [
   { top: 480, bottom: 676, th: 116, bh: 270, n: 7 },
 ];
 const STAR = { x: VIEW.cx, y: 86, R: 34, r: 14 };
-const PAD = Object.freeze({ x: 70, top: 120, bottom: 14 });
+/** Поля вокруг ёлки в рамке svg: на широкой сцене ёлка стоит левее и крупнее, справа — дом Санты. */
+const PAD = Object.freeze({ x: 70, xWide: 16, top: 120, bottom: 14 });
 
 /** Создаёт SVG-элемент с атрибутами. */
 export function el(name, attrs = {}, parent) {
@@ -68,11 +69,39 @@ function frostPath(t) {
   return d.trim();
 }
 
+/** Штрихи хвои: ряды коротких «галочек», уходящих вниз от центра к краям, как у еловой лапы. */
+function needles(t) {
+  const { cx } = VIEW;
+  const h = t.bottom - t.top;
+  let d = '';
+  [0.42, 0.72].forEach((k, row) => {
+    const y = t.top + h * k;
+    const half = halfAt(t, y) * 0.86;
+    const step = 30;
+    const n = Math.floor(half / step);
+    for (let j = -n; j <= n; j += 1) {
+      const x = cx + j * step + (row ? step / 2 : 0);
+      if (Math.abs(x - cx) > half - 8) continue;
+      const lean = (x - cx) / Math.max(half, 1);
+      d += `M${f(x - 7)} ${f(y - 3 + lean * 2)} Q${f(x)} ${f(y + 4)} ${f(x + 7)} ${f(y - 3 - lean * 2)} `;
+    }
+  });
+  return d.trim();
+}
+
 /** Точка внутри силуэта, с отступом от края, чтобы игрушки не висели в воздухе. */
 export function insideTree(x, y) {
   return TIERS.some((t) => y > t.top + 26 && y < t.bottom - 8 && Math.abs(x - VIEW.cx) < halfAt(t, y) * 0.88 - 12);
 }
 export const TREE_BOUNDS = Object.freeze({ x: 30, y: 140, w: 540, h: 540 });
+
+/** Точка на силуэте ёлки целиком (со звездой и стволом), с запасом margin. Для раскладки облачка Санты. */
+export function onTree(x, y, margin = 0) {
+  if (Math.hypot(x - STAR.x, y - STAR.y) < STAR.R + margin) return true;
+  if (y > 660 && y < 732 && Math.abs(x - VIEW.cx) < 20 + margin) return true;
+  return TIERS.some((t) => y > t.top - margin && y < t.bottom + 14 + margin
+    && Math.abs(x - VIEW.cx) < Math.max(t.th, halfAt(t, Math.min(y, t.bottom))) + margin);
+}
 
 function starPoints(R, r) {
   return Array.from({ length: 10 }, (_, i) => {
@@ -163,7 +192,11 @@ function buildBow(parent, x, y, flip) {
  */
 export function buildTree(svg, gsap, reduced) {
   // рамка шире самой ёлки: вокруг остаётся воздух, видны дома и окно Санты
-  svg.setAttribute('viewBox', `${-PAD.x} ${-PAD.top} ${VIEW.w + PAD.x * 2} ${VIEW.h + PAD.top + PAD.bottom}`);
+  const setFrame = (wide) => {
+    const px = wide ? PAD.xWide : PAD.x;
+    svg.setAttribute('viewBox', `${-px} ${-PAD.top} ${VIEW.w + px * 2} ${VIEW.h + PAD.top + PAD.bottom}`);
+  };
+  setFrame(false);
   svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
   const root = el('g', { class: 'tree' }, svg);
   const trunk = el('path', { d: 'M287 664 L313 664 L317 730 L283 730 Z', class: 'tree__trunk' }, root);
@@ -171,15 +204,31 @@ export function buildTree(svg, gsap, reduced) {
   el('path', { d: 'M-900 722 C-500 706 -120 716 120 712 C230 708 260 700 300 702 C350 704 390 712 520 714 C800 718 1100 704 1500 716 V1800 H-900 Z', class: 'drift drift--back' }, root);
   el('path', { d: 'M-900 738 C-560 728 -200 736 60 730 C180 727 240 718 300 719 C380 720 430 730 600 731 C900 734 1200 724 1500 734 V1800 H-900 Z', class: 'drift' }, root);
 
+  // тень ёлки на снегу
+  el('ellipse', { cx: VIEW.cx, cy: 728, rx: 250, ry: 11, class: 'tree__shadow' }, root);
+  trunk.after(el('path', { d: 'M300 664 L313 664 L317 730 L300 730 Z', class: 'tree__trunk-shade' }));
+
+  const defs = el('defs', {}, svg);
   const tiers = [];
   for (let i = TIERS.length - 1; i >= 0; i -= 1) {
+    const t = TIERS[i];
     const g = el('g', { class: 'tier' }, root);
-    const d = tierPath(TIERS[i]);
+    const d = tierPath(t);
     // тень верхнего яруса на нижнем: та же форма, сдвинутая вниз и темнее — глубина без свечения
     const shade = i < TIERS.length - 1 ? el('path', { d, class: 'tier__shade', transform: 'translate(0 9)' }, g) : null;
     const body = el('path', { d, class: `tier__body tier__body--${i % 2}`, pathLength: 1 }, g);
-    el('path', { d: frostPath(TIERS[i]), class: 'tier__frost' }, g);
-    tiers.unshift({ g, body, shade });
+    // вырезная бумага: правая половина яруса в тени, по хвое — короткие штрихи лап
+    const clip = el('clipPath', { id: `tier-clip-${i}` }, defs);
+    el('path', { d }, clip);
+    const detail = el('g', { class: 'tier__detail', 'clip-path': `url(#tier-clip-${i})` }, g);
+    const h = t.bottom - t.top;
+    el('path', {
+      d: `M${VIEW.cx + 2} ${t.top - 2} C${f(VIEW.cx + t.bh * 0.1)} ${f(t.top + h * 0.5)} ${f(VIEW.cx + t.bh * 0.02)} ${f(t.top + h * 0.8)} ${f(VIEW.cx + t.bh * 0.22)} ${t.bottom + 20} L${VIEW.cx + t.bh + 30} ${t.bottom + 20} L${VIEW.cx + t.bh + 30} ${t.top - 2} Z`,
+      class: 'tier__side',
+    }, detail);
+    el('path', { d: needles(t), class: 'tier__needles' }, detail);
+    el('path', { d: frostPath(t), class: 'tier__frost' }, g);
+    tiers.unshift({ g, body, shade, detail });
   }
 
   const ghostLayer = el('g', { class: 'ghosts', 'aria-hidden': 'true' }, root);
@@ -225,7 +274,7 @@ export function buildTree(svg, gsap, reduced) {
     if (!gsap || reduced) return null;
     const bodies = tiers.map((t) => t.body);
     const shades = tiers.map((t) => t.shade).filter(Boolean);
-    const frosts = svg.querySelectorAll('.tier__frost');
+    const frosts = svg.querySelectorAll('.tier__frost, .tier__detail');
     const tl = gsap.timeline();
     tl.set(svg, { attr: { 'data-drawing': 'true' } })
       .set(bodies, { strokeDasharray: 1, strokeDashoffset: 1, fillOpacity: 0 })
@@ -316,5 +365,23 @@ export function buildTree(svg, gsap, reduced) {
     else delete svg.dataset.preview;
   }
 
-  return { root, toysLayer, ballsLayer, setGarland, setDecor, setStar, intro, preview, state };
+  /**
+   * Задевает ли прямоугольник на экране силуэт ёлки. Проверяем сеткой точек в координатах ёлки.
+   * @param {{left:number, top:number, width:number, height:number}} rect
+   */
+  function overlaps(rect, margin = 12) {
+    const m = svg.getScreenCTM();
+    if (!m) return false;
+    const inv = m.inverse();
+    const scale = Math.hypot(m.a, m.b) || 1;
+    for (let i = 0; i <= 8; i += 1) {
+      for (let j = 0; j <= 5; j += 1) {
+        const p = new DOMPoint(rect.left + (rect.width * i) / 8, rect.top + (rect.height * j) / 5).matrixTransform(inv);
+        if (onTree(p.x, p.y, margin / scale)) return true;
+      }
+    }
+    return false;
+  }
+
+  return { root, toysLayer, ballsLayer, setGarland, setDecor, setStar, intro, preview, state, overlaps, setFrame };
 }
