@@ -1,0 +1,60 @@
+/* Что висит на ёлке при данном проценте. Чистые функции: процент → набор украшений. */
+import { RULES } from './config.js';
+
+export const MAX_TOYS = Math.floor(RULES.starAt / RULES.toyStep);
+
+/**
+ * @param {number} percent
+ * @returns {{ percent:number, toys:number, garland:boolean, decor:boolean, star:boolean }}
+ */
+export function decorFor(percent) {
+  const p = Math.max(0, Number(percent) || 0);
+  return Object.freeze({
+    percent: p,
+    toys: Math.min(MAX_TOYS, Math.floor(p / RULES.toyStep + 1e-9)),
+    garland: p >= RULES.garlandAt,
+    decor: p >= RULES.decorAt,
+    star: p >= RULES.starAt,
+  });
+}
+
+/**
+ * Сколько осталось до следующего события и что это за событие.
+ * @param {number} percent
+ * @returns {{ at:number, left:number, what:string } | null}
+ */
+export function nextMilestone(percent) {
+  const p = Math.max(0, Number(percent) || 0);
+  if (p >= RULES.starAt) return null;
+  const at = (Math.floor(p / RULES.toyStep + 1e-9) + 1) * RULES.toyStep;
+  const what =
+    at === RULES.starAt ? 'звезды'
+      : at === RULES.decorAt ? 'праздничных украшений'
+        : at === RULES.garlandAt ? 'гирлянды'
+          : 'новой игрушки';
+  return { at, left: Math.round((at - p) * 100) / 100, what };
+}
+
+/**
+ * Процент на любой день месяца: последний заполненный день не позже данного.
+ * @param {{day:number, percent:number|null}[]} days
+ * @param {number} day
+ */
+export function percentOnDay(days, day) {
+  let value = 0;
+  for (const d of days) {
+    if (d.day > day) break;
+    if (d.percent !== null) value = d.percent;
+  }
+  return value;
+}
+
+/** Русское склонение: 1 игрушка, 2 игрушки, 5 игрушек. */
+export function plural(n, one, few, many) {
+  const a = Math.abs(n) % 100;
+  const b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b === 1) return one;
+  if (b >= 2 && b <= 4) return few;
+  return many;
+}

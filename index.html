@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#EEF0F3">
+  <meta name="description" content="Ёлка продаж: чем ближе команда к цели месяца, тем наряднее ёлка.">
+  <title>Ёлка продаж</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="js/main.js" type="module"></script>
+</head>
+<body>
+  <div class="page" data-page>
+    <header class="masthead">
+      <div class="masthead__title">
+        <h1>Ёлка продаж</h1>
+        <p class="status" data-status aria-live="polite">Загружаем таблицу</p>
+      </div>
+      <div class="masthead__tools">
+        <button class="icon-btn" type="button" data-sound aria-pressed="true" aria-label="Звук">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="icon-btn__speaker" d="M4.5 9.5h3l4-3.5v12l-4-3.5h-3z"/>
+            <path class="icon-btn__wave icon-btn__wave--1" d="M15 9.2c.9.8 1.4 1.7 1.4 2.8s-.5 2-1.4 2.8"/>
+            <path class="icon-btn__wave icon-btn__wave--2" d="M17.6 6.8c1.6 1.4 2.4 3.1 2.4 5.2s-.8 3.8-2.4 5.2"/>
+            <path class="icon-btn__mute" d="M15.5 9.5l5 5m0-5l-5 5"/>
+          </svg>
+          <span class="icon-btn__label" data-sound-label>Звук</span>
+        </button>
+        <button class="icon-btn" type="button" data-refresh aria-label="Обновить из таблицы">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="icon-btn__arc" d="M19 12a7 7 0 1 1-2.05-4.95"/>
+            <path class="icon-btn__arrow" d="M17.5 3.8v3.7h-3.7"/>
+          </svg>
+          <span class="icon-btn__label">Обновить</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage" aria-label="Ёлка">
+        <svg class="tree-svg" data-tree role="img" aria-labelledby="tree-desc">
+          <desc id="tree-desc" data-tree-desc>Ёлка без украшений</desc>
+        </svg>
+        <div class="tip" data-tip data-open="false" role="tooltip">
+          <span class="tip__name" data-tip-name></span>
+          <span class="tip__sum" data-tip-sum></span>
+        </div>
+        <div class="toast" data-toast aria-live="polite"></div>
+      </section>
+
+      <section class="panel" aria-label="Выполнение цели">
+        <div class="score">
+          <p class="score__num" data-score><span class="score__digits" data-percent></span><span class="score__pct">%</span></p>
+          <p class="score__caption" data-caption>цели декабря выполнено</p>
+          <p class="score__next" data-next></p>
+        </div>
+
+        <div class="rail" data-rail role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Выполнение цели">
+          <div class="rail__track"><div class="rail__fill" data-rail-fill></div></div>
+          <ol class="rail__ticks" data-rail-ticks aria-hidden="true"></ol>
+          <ul class="rail__marks" aria-hidden="true">
+            <li class="mark" data-mark="garland">
+              <svg viewBox="0 0 24 24"><path d="M3 7c5 6 13 6 18 0"/><circle cx="7" cy="11.2" r="1.9"/><circle cx="12" cy="12.6" r="1.9"/><circle cx="17" cy="11.2" r="1.9"/></svg>
+              <span>50</span>
+            </li>
+            <li class="mark" data-mark="decor">
+              <svg viewBox="0 0 24 24"><path d="M12 12c-2-4.5-7-5.5-7-2s5 3 7 2zm0 0c2-4.5 7-5.5 7-2s-5 3-7 2zm0 0-3 7m3-7 3 7"/></svg>
+              <span>75</span>
+            </li>
+            <li class="mark" data-mark="star">
+              <svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.5l-5.2 2.9L8 13.6l-4.4-4 5.9-.7z"/></svg>
+              <span>100</span>
+            </li>
+          </ul>
+        </div>
+
+        <dl class="tally">
+          <div class="tally__item">
+            <dt data-toys-word>игрушек</dt>
+            <dd class="tally__num" data-toys></dd>
+          </div>
+          <div class="tally__item tally__item--balls">
+            <dt data-balls-word>именных шаров</dt>
+            <dd class="tally__num" data-balls></dd>
+          </div>
+        </dl>
+
+        <section class="month" aria-labelledby="month-title">
+          <div class="month__head">
+            <h2 id="month-title">Декабрь по дням</h2>
+            <div class="month__actions">
+              <button class="chip" type="button" data-today hidden>Сегодня</button>
+              <button class="play" type="button" data-play>
+                <span class="play__face">
+                  <svg class="play__icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path class="play__tri" d="M5 3.4v9.2l7.4-4.6z"/>
+                    <path class="play__bars" d="M4.6 3.4h2.4v9.2H4.6zM9 3.4h2.4v9.2H9z"/>
+                  </svg>
+                  <span class="play__label" data-play-label>Нарядить с 1 декабря</span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <div class="days" data-days>
+            <div class="days__bars" data-day-bars aria-hidden="true"></div>
+            <input class="days__range" data-day-range type="range" min="1" max="31" step="1" value="1" aria-label="День декабря">
+            <output class="days__bubble" data-day-bubble></output>
+          </div>
+          <div class="days__axis" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span>31</span></div>
+        </section>
+
+        <section class="people" aria-labelledby="people-title">
+          <h2 id="people-title">Именные шары</h2>
+          <p class="people__note">По шару за каждую оплату от 50&nbsp;000&nbsp;₽. Наведите на имя, чтобы найти шары на ёлке.</p>
+          <ol class="people__list" data-people></ol>
+        </section>
+
+        <section class="rules" aria-labelledby="rules-title">
+          <h2 id="rules-title">Как наряжается ёлка</h2>
+          <ul class="rules__list" data-rules>
+            <li class="rule" data-rule="toy">
+              <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v4"/><rect x="10" y="7.5" width="4" height="2.4" rx=".8"/><circle cx="12" cy="15" r="5.4"/></svg></span>
+              <span class="rule__what">Новая игрушка</span><span class="rule__when">каждые 5&nbsp;% цели</span>
+            </li>
+            <li class="rule rule--red" data-rule="ball">
+              <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v4"/><rect x="10" y="7.5" width="4" height="2.4" rx=".8"/><circle cx="12" cy="15" r="5.4"/></svg></span>
+              <span class="rule__what">Именной красный шар</span><span class="rule__when">оплата от 50&nbsp;000&nbsp;₽</span>
+            </li>
+            <li class="rule" data-rule="garland" tabindex="0">
+              <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7c5 6 13 6 18 0"/><circle cx="7" cy="11.2" r="1.9"/><circle cx="12" cy="12.6" r="1.9"/><circle cx="17" cy="11.2" r="1.9"/></svg></span>
+              <span class="rule__what">Гирлянда</span><span class="rule__when">50&nbsp;% цели</span>
+            </li>
+            <li class="rule" data-rule="decor" tabindex="0">
+              <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c-2-4.5-7-5.5-7-2s5 3 7 2zm0 0c2-4.5 7-5.5 7-2s-5 3-7 2zm0 0-3 7m3-7 3 7"/></svg></span>
+              <span class="rule__what">Банты и бусы</span><span class="rule__when">75&nbsp;% цели</span>
+            </li>
+            <li class="rule" data-rule="star" tabindex="0">
+              <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.5l-5.2 2.9L8 13.6l-4.4-4 5.9-.7z"/></svg></span>
+              <span class="rule__what">Главная звезда</span><span class="rule__when">100&nbsp;% цели</span>
+            </li>
+          </ul>
+          <p class="rules__note">Именных шаров может быть сколько угодно: каждая оплата от 50&nbsp;000&nbsp;₽ приносит менеджеру новый. Считаем и продления, и новые подключения.</p>
+        </section>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>Данные берутся из <a href="https://docs.google.com/spreadsheets/d/1e40qFynhpaxk2b7WQKMsjmtVNlY_Bot5L_bGfANKBNk/edit" target="_blank" rel="noopener noreferrer">таблицы продаж</a> и обновляются каждую минуту. Звуки: Kenney, CC0.</p>
+    </footer>
+  </div>
+</body>
+</html>
