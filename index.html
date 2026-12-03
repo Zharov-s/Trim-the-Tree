@@ -43,7 +43,9 @@
     </header>
 
     <main class="layout">
-      <section class="stage" aria-label="Ёлка">
+      <section class="stage" data-stage aria-label="Ёлка">
+        <svg class="scene-svg" data-scene aria-hidden="true" focusable="false"></svg>
+        <canvas class="snow" data-snow aria-hidden="true"></canvas>
         <svg class="tree-svg" data-tree role="img" aria-labelledby="tree-desc">
           <desc id="tree-desc" data-tree-desc>Ёлка без украшений</desc>
         </svg>
@@ -52,6 +54,10 @@
           <span class="tip__sum" data-tip-sum></span>
         </div>
         <div class="toast" data-toast aria-live="polite"></div>
+        <div class="santa-bubble" data-santa-bubble data-open="false" role="status" aria-live="polite">
+          <span class="santa-bubble__who">Санта</span>
+          <span class="santa-bubble__text" data-santa-text></span>
+        </div>
       </section>
 
       <section class="panel" aria-label="Выполнение цели">
@@ -150,9 +156,6 @@
       </section>
     </main>
 
-    <footer class="colophon">
-      <p>Данные берутся из <a href="https://docs.google.com/spreadsheets/d/1e40qFynhpaxk2b7WQKMsjmtVNlY_Bot5L_bGfANKBNk/edit" target="_blank" rel="noopener noreferrer">таблицы продаж</a> и обновляются каждую минуту. Звуки: Kenney, CC0.</p>
-    </footer>
   </div>
 </body>
 </html>

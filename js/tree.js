@@ -12,6 +12,7 @@ const TIERS = [
   { top: 480, bottom: 676, th: 116, bh: 270, n: 7 },
 ];
 const STAR = { x: VIEW.cx, y: 86, R: 34, r: 14 };
+const PAD = Object.freeze({ x: 70, top: 120, bottom: 14 });
 
 /** Создаёт SVG-элемент с атрибутами. */
 export function el(name, attrs = {}, parent) {
@@ -41,6 +42,30 @@ function tierPath(t) {
   }
   d += ` Q${f(cx - t.th - (t.bh - t.th) * 0.62)} ${f(t.top + h * 0.62)} ${t.th === 0 ? cx : f(cx - t.th)} ${t.top} Z`;
   return d;
+}
+
+/** Иней на кончиках лап: середина каждого фестона, обведённая белым. */
+function frostPath(t) {
+  const { cx } = VIEW;
+  const rx = cx + t.bh;
+  const step = (2 * t.bh) / t.n;
+  const sag = 13;
+  let d = '';
+  for (let i = 0; i < t.n; i += 1) {
+    const x0 = rx - step * i;
+    const x1 = x0 - step;
+    const y0 = t.bottom - (i === 0 ? 4 : 0);
+    const y1 = i === t.n - 1 ? t.bottom - 4 : t.bottom;
+    const qx = (x0 + x1) / 2;
+    const qy = t.bottom + sag;
+    const at = (k) => [
+      (1 - k) ** 2 * x0 + 2 * (1 - k) * k * qx + k * k * x1,
+      (1 - k) ** 2 * y0 + 2 * (1 - k) * k * qy + k * k * y1 - 2.2,
+    ];
+    const pts = [0.22, 0.34, 0.46, 0.58, 0.7].map(at);
+    d += `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join(' L')} `;
+  }
+  return d.trim();
 }
 
 /** Точка внутри силуэта, с отступом от края, чтобы игрушки не висели в воздухе. */
@@ -137,10 +162,14 @@ function buildBow(parent, x, y, flip) {
  * @param {boolean} reduced
  */
 export function buildTree(svg, gsap, reduced) {
-  svg.setAttribute('viewBox', `0 0 ${VIEW.w} ${VIEW.h}`);
+  // рамка шире самой ёлки: вокруг остаётся воздух, видны дома и окно Санты
+  svg.setAttribute('viewBox', `${-PAD.x} ${-PAD.top} ${VIEW.w + PAD.x * 2} ${VIEW.h + PAD.top + PAD.bottom}`);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMax meet');
   const root = el('g', { class: 'tree' }, svg);
-  el('line', { x1: 210, x2: 390, y1: 724.5, y2: 724.5, class: 'tree__ground' }, root);
-  const trunk = el('path', { d: 'M287 664 L313 664 L317 724 L283 724 Z', class: 'tree__trunk' }, root);
+  const trunk = el('path', { d: 'M287 664 L313 664 L317 730 L283 730 Z', class: 'tree__trunk' }, root);
+  // сугроб: уходит за края и вниз, чтобы ёлка стояла в снегу при любой ширине сцены
+  el('path', { d: 'M-900 722 C-500 706 -120 716 120 712 C230 708 260 700 300 702 C350 704 390 712 520 714 C800 718 1100 704 1500 716 V1800 H-900 Z', class: 'drift drift--back' }, root);
+  el('path', { d: 'M-900 738 C-560 728 -200 736 60 730 C180 727 240 718 300 719 C380 720 430 730 600 731 C900 734 1200 724 1500 734 V1800 H-900 Z', class: 'drift' }, root);
 
   const tiers = [];
   for (let i = TIERS.length - 1; i >= 0; i -= 1) {
@@ -149,6 +178,7 @@ export function buildTree(svg, gsap, reduced) {
     // тень верхнего яруса на нижнем: та же форма, сдвинутая вниз и темнее — глубина без свечения
     const shade = i < TIERS.length - 1 ? el('path', { d, class: 'tier__shade', transform: 'translate(0 9)' }, g) : null;
     const body = el('path', { d, class: `tier__body tier__body--${i % 2}`, pathLength: 1 }, g);
+    el('path', { d: frostPath(TIERS[i]), class: 'tier__frost' }, g);
     tiers.unshift({ g, body, shade });
   }
 
@@ -195,16 +225,19 @@ export function buildTree(svg, gsap, reduced) {
     if (!gsap || reduced) return null;
     const bodies = tiers.map((t) => t.body);
     const shades = tiers.map((t) => t.shade).filter(Boolean);
+    const frosts = svg.querySelectorAll('.tier__frost');
     const tl = gsap.timeline();
     tl.set(svg, { attr: { 'data-drawing': 'true' } })
       .set(bodies, { strokeDasharray: 1, strokeDashoffset: 1, fillOpacity: 0 })
       .set(shades, { opacity: 0 })
       .set(trunk, { scaleY: 0, transformOrigin: '50% 100%' })
       .set(star.ghost, { opacity: 0 })
+      .set(frosts, { opacity: 0 })
       .to(bodies, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', stagger: 0.1 }, 0)
       .to(trunk, { scaleY: 1, duration: 0.6, ease: 'power3.out' }, 0.4)
       .to(bodies, { fillOpacity: 1, duration: 0.7, ease: 'power2.out', stagger: 0.09 }, 0.6)
       .to(shades, { opacity: 1, duration: 0.6, stagger: 0.09 }, 0.8)
+      .to(frosts, { opacity: 1, duration: 0.5, stagger: 0.08 }, 1.1)
       .set(svg, { attr: { 'data-drawing': 'false' } })
       .set(bodies, { clearProps: 'strokeDasharray,strokeDashoffset,fillOpacity' })
       .to(star.ghost, { opacity: 1, duration: 0.5 }, 1.1);

@@ -16,11 +16,26 @@
   --hair: rgba(20, 22, 26, 0.12);
   --hair-soft: rgba(20, 22, 26, 0.06);
 
-  /* ёлка */
-  --fir: #173f2f;
-  --fir-2: #1e4b39;
-  --fir-shade: #0c241b;
-  --trunk: #3b2f27;
+  /* ёлка: на вечернем небе хвоя чуть светлее, чтобы силуэт читался */
+  --fir: #1d4b38;
+  --fir-2: #235a43;
+  --fir-shade: #0a1d16;
+  --trunk: #4a3a2e;
+
+  /* вечерняя улица */
+  --night: #131a26;
+  --night-far: #1a2232;
+  --house-left: #222b3b;
+  --house-right: #283245;
+  --house-trim: #34405a;
+  --pane-dark: #171e2b;
+  --lamp: #f2c46d;
+  --lamp-room: #e9b45c;
+  --curtain: #d39b47;
+  --snow: #eef2f6;
+  --snow-shade: #d3dbe5;
+  --santa-red: #c8352c;
+  --santa-skin: #f1c7a2;
 
   /* семантика украшений */
   --berry: #b3243b;      /* только именные шары */

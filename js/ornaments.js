@@ -169,16 +169,14 @@ export function createOrnaments(tree, { gsap, reduced, sound, tooltip, svg }) {
   }
 
   function showTip(o) {
-    const box = svg.getBoundingClientRect();
-    const host = tooltip.offsetParent?.getBoundingClientRect() ?? box;
-    const vb = svg.viewBox.baseVal;
-    const scale = Math.min(box.width / vb.width, box.height / vb.height);
-    const ox = box.left + (box.width - vb.width * scale) / 2 - host.left;
-    const oy = box.top + (box.height - vb.height * scale) / 2 - host.top;
+    const m = svg.getScreenCTM();
+    if (!m) return;
+    const host = (tooltip.offsetParent ?? svg).getBoundingClientRect();
+    const p = new DOMPoint(o.x, o.y + 22).matrixTransform(m);
     tooltip.querySelector('[data-tip-name]').textContent = o.ball.name;
     tooltip.querySelector('[data-tip-sum]').textContent = `${o.ball.amount.toLocaleString('ru-RU')} ₽`;
-    tooltip.style.setProperty('--x', `${f(ox + o.x * scale)}px`);
-    tooltip.style.setProperty('--y', `${f(oy + (o.y + 22) * scale)}px`);
+    tooltip.style.setProperty('--x', `${f(p.x - host.left)}px`);
+    tooltip.style.setProperty('--y', `${f(p.y - host.top)}px`);
     tooltip.dataset.open = 'true';
   }
   function hideTip() { tooltip.dataset.open = 'false'; }

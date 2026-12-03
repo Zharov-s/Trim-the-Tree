@@ -7,12 +7,17 @@ import { createOrnaments } from './ornaments.js';
 import { createSound } from './sound.js';
 import { createPanel } from './panel.js';
 import { createTimeline } from './timeline.js';
+import { buildScene } from './scene.js';
+import { createSanta } from './santa.js';
+import { createSnow } from './snow.js';
+import { linesFor, pickLine } from './santa-lines.js';
 
 const $ = (s) => document.querySelector(s);
 const gsap = window.gsap ?? null;
 if (gsap) gsap.defaults({ overwrite: 'auto' });
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const stage = $('[data-stage]');
 const svg = $('[data-tree]');
 const tooltip = $('[data-tip]');
 const toast = $('[data-toast]');
@@ -21,6 +26,8 @@ const soundBtn = $('[data-sound]');
 const refreshBtn = $('[data-refresh]');
 
 const sound = createSound();
+const scene = buildScene($('[data-scene]'), { gsap, reduced });
+createSnow($('[data-snow]'), stage, { reduced });
 const tree = buildTree(svg, gsap, reduced);
 const ornaments = createOrnaments(tree, { gsap, reduced, sound, tooltip, svg });
 const panel = createPanel(document, {
@@ -38,6 +45,13 @@ const timeline = createTimeline(document, {
 let snapshot = null;
 let shownToys = 0;
 let ready = false;
+const view = { percent: 0, day: 1, live: true };
+
+const santa = createSanta(scene.santaSlot, {
+  gsap, reduced, sound, stage, linesFor, pickLine,
+  bubble: $('[data-santa-bubble]'),
+  getContext: () => ({ ...view, balls: snapshot?.balls ?? [] }),
+});
 
 /* ------------------------------------------------------------------ состояние ёлки */
 
@@ -58,13 +72,14 @@ function show(percent, { day = snapshot?.lastDay ?? 1, live = true, playing = fa
     if (on === was) return;
     if (!on || !animate) { setter(on, animate); return; }
     const delay = at(toyIndex);
-    if (gsap) gsap.delayedCall(delay, () => { setter(true, true); sound.play(name, { volume: 0.55 }); });
+    if (gsap) gsap.delayedCall(delay, () => { setter(true, true); sound.play(name, { volume: 0.55 }); santa.say(name); });
     else setter(true, false);
   };
   milestone(d.garland, tree.setGarland, 10, 'garland');
   milestone(d.decor, tree.setDecor, 15, 'decor');
   milestone(d.star, tree.setStar, 20, 'star');
   shownToys = d.toys;
+  Object.assign(view, { percent, day, live });
 
   const balls = snapshot?.balls ?? [];
   panel.render({ percent, decor: d, balls: balls.length, managers: groupManagers(balls), day, live, instant });
@@ -129,11 +144,19 @@ function applySnapshot(incoming, { first = false, startDelay = 0 } = {}) {
     show(next.percent, { live: true });
     const toysTime = Math.max(0, decorFor(next.percent).toys - (first ? 0 : decorFor(prev?.percent ?? 0).toys)) * 0.15;
     const fresh = ornaments.setBalls(next.balls, { animate: !reduced, startDelay: toysTime + 0.3 });
-    if (!first && fresh.length) {
+    if (first) {
+      // ёлка наряжена: Санта открывает окно и здоровается
+      const ballsTime = next.balls.length * 0.24;
+      if (gsap) gsap.delayedCall(toysTime + ballsTime + 1.4, () => { if (timeline.live) santa.say('hello'); });
+      return;
+    }
+    if (fresh.length) {
       const names = [...new Set(fresh.map((b) => b.name))];
       flash(fresh.length === 1 ? `Новый именной шар: ${names[0]}` : `Новых именных шаров: ${fresh.length}`);
-    } else if (!first && prev && next.percent > prev.percent) {
+      santa.say('ball', { ballName: fresh[fresh.length - 1].name });
+    } else if (prev && next.percent > prev.percent) {
       flash(`Цель выполнена на ${Math.round(next.percent)} %`);
+      if (decorFor(next.percent).toys > decorFor(prev.percent).toys) santa.say('toy');
     }
   };
   // если таблица ответила раньше, чем ёлка дорисовалась, наряжаем после вступления
@@ -195,16 +218,17 @@ paintSound();
 
 refreshBtn.addEventListener('click', () => { sound.play('tap', { volume: 0.35 }); refresh(); });
 
-// курсор задевает игрушки
+// курсор задевает игрушки, а Санта следит за ним глазами
 let last = null;
-svg.addEventListener('pointermove', (e) => {
+stage.addEventListener('pointermove', (e) => {
+  santa.look(e.clientX, e.clientY);
   const m = svg.getScreenCTM();
   if (!m) return;
   const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
   if (last) ornaments.brush(p.x, p.y, p.x - last.x);
   last = p;
 });
-svg.addEventListener('pointerleave', () => { last = null; });
+stage.addEventListener('pointerleave', () => { last = null; });
 
 setInterval(() => { if (!document.hidden) refresh(); }, REFRESH_MS);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ready) refresh(); });
@@ -213,6 +237,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && re
 
 // ёлка рисуется, пока грузится таблица; наряжаем её, когда закончится вступление
 const introTl = tree.intro();
+if (introTl) introTl.eventCallback('onComplete', scene.start); else scene.start();
 const introLeft = () => (introTl ? Math.max(0, introTl.duration() - introTl.time()) : 0);
 const cached = readCachedSnapshot();
 panel.render({ percent: 0, decor: decorFor(0), balls: 0, managers: cached ? groupManagers(cached.balls) : [], day: 1, live: true, instant: true });

@@ -4,7 +4,7 @@
   поэтому контекст «будится» на первом pointerdown/keydown.
 */
 
-const NAMES = ['toy-1', 'toy-2', 'toy-3', 'ball', 'garland', 'decor', 'star', 'tap', 'toggle', 'tick'];
+const NAMES = ['toy-1', 'toy-2', 'toy-3', 'ball', 'garland', 'decor', 'star', 'tap', 'toggle', 'tick', 'santa', 'santa-bye', 'blip'];
 const PREF_KEY = 'trim-the-tree:sound';
 
 export function createSound(base = 'assets/sounds/') {

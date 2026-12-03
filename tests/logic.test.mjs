@@ -112,3 +112,29 @@ test('mulberry32 is deterministic', () => {
   const r2 = mulberry32(42);
   assert.equal(r1(), r2());
 });
+
+import { linesFor, pickLine } from '../js/santa-lines.js';
+
+test('Santa greets with the current percent and the next milestone', () => {
+  const [line] = linesFor('hello', { percent: 65, balls: [] });
+  assert.match(line, /65 %/);
+  assert.match(line, /новой игрушки/);
+});
+
+test('Santa names the manager of a new ball by first name', () => {
+  const [line] = linesFor('ball', { percent: 10, balls: [], ballName: 'Петров Александр' });
+  assert.match(line, /Александр/);
+});
+
+test('Santa mentions the leader in idle chatter and celebrates the star', () => {
+  const lines = linesFor('idle', { percent: 40, balls: [{ name: 'Иванов Иван', amount: 60000 }, { name: 'Иванов Иван', amount: 70000 }] });
+  assert.ok(lines.some((l) => l.includes('Иван впереди: 2 шара')));
+  assert.match(linesFor('star', { percent: 100, balls: [] })[0], /Звезда/);
+  assert.match(linesFor('hello', { percent: 0, balls: [] })[0], /первую игрушку/);
+});
+
+test('pickLine avoids repeating the last line', () => {
+  assert.equal(pickLine(['а', 'б'], 'а', 0), 'б');
+  assert.equal(pickLine(['а'], 'а', 3), 'а');
+  assert.equal(pickLine([], null, 0), '');
+});
