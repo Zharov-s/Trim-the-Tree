@@ -50,7 +50,7 @@ const view = { percent: 0, day: 1, live: true };
 const santa = createSanta(scene.santaSlot, {
   gsap, reduced, sound, stage, linesFor, pickLine,
   bubble: $('[data-santa-bubble]'),
-  getContext: () => ({ ...view, balls: snapshot?.balls ?? [] }),
+  getContext: () => ({ ...view, balls: snapshot?.balls ?? [], goal: snapshot?.goal }),
 });
 
 /* ------------------------------------------------------------------ состояние ёлки */
@@ -82,7 +82,7 @@ function show(percent, { day = snapshot?.lastDay ?? 1, live = true, playing = fa
   Object.assign(view, { percent, day, live });
 
   const balls = snapshot?.balls ?? [];
-  panel.render({ percent, decor: d, balls: balls.length, managers: groupManagers(balls), day, live, instant });
+  panel.render({ percent, decor: d, balls: balls.length, managers: groupManagers(balls), day, live, instant, goal: snapshot?.goal });
   describe(d, balls.length);
   svg.classList.toggle('is-complete', d.star);
 }
@@ -123,13 +123,14 @@ const DEMO = (() => {
 })();
 function demoSnapshot(base) {
   const lastDay = 22;
-  const days = Array.from({ length: 31 }, (_, i) => ({
+  const monthDays = base.monthDays ?? 31;
+  const days = Array.from({ length: monthDays }, (_, i) => ({
     day: i + 1,
     percent: i < lastDay ? Math.round(DEMO * Math.pow((i + 1) / lastDay, 1.15)) : null,
   }));
   const names = ['Петров Александр', 'Соколова Мария', 'Ким Денис', 'Соколова Мария', 'Орлова Вера', 'Петров Александр', 'Соколова Мария'];
   const balls = names.map((name, i) => ({ id: `demo-${i}`, name, amount: 50000 + ((i * 37) % 9) * 15000 }));
-  return { ...base, days, percent: DEMO, lastDay, balls };
+  return { ...base, days, monthDays, percent: DEMO, lastDay, balls };
 }
 
 /** Применяет новый снимок таблицы. На первом показе ёлка наряжается целиком, дальше — только изменения. */
@@ -137,7 +138,7 @@ function applySnapshot(incoming, { first = false, startDelay = 0 } = {}) {
   const next = DEMO === null ? incoming : demoSnapshot(incoming);
   const prev = snapshot;
   snapshot = next;
-  timeline.setData(next.days, next.lastDay);
+  timeline.setData(next.days, next.lastDay, next.monthDays, next.goal);
   if (!timeline.live) return;
 
   const run = () => {
@@ -175,7 +176,7 @@ async function refresh({ first = false, startDelay = 0 } = {}) {
     if (DEMO !== null) {
       if (first) applySnapshot(next, { first: true, startDelay });
       ready = true;
-      setStatus(`Демо: ${DEMO} % и примеры шаров. Без «?demo» в адресе — данные таблицы`, 'warn');
+      setStatus(`Демо-режим: ${DEMO}\u00a0%, шары для примера`, 'warn');
       return;
     }
     const changed = !snapshot || JSON.stringify([snapshot.days, snapshot.balls]) !== JSON.stringify([next.days, next.balls]);
@@ -240,7 +241,7 @@ const introTl = tree.intro();
 if (introTl) introTl.eventCallback('onComplete', scene.start); else scene.start();
 const introLeft = () => (introTl ? Math.max(0, introTl.duration() - introTl.time()) : 0);
 const cached = readCachedSnapshot();
-panel.render({ percent: 0, decor: decorFor(0), balls: 0, managers: cached ? groupManagers(cached.balls) : [], day: 1, live: true, instant: true });
+panel.render({ percent: 0, decor: decorFor(0), balls: 0, managers: cached ? groupManagers(cached.balls) : [], day: 1, live: true, instant: true, goal: cached?.goal });
 
 if (gsap && !reduced) {
   gsap.from('.masthead > *, .score, .rail, .tally, .month, .people, .rules', {

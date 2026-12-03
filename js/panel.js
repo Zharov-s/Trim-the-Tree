@@ -1,8 +1,8 @@
 /* Правая колонка: крупный процент, шкала с вехами, счётчики, менеджеры и правила. */
 import { rollTo } from './odometer.js';
-import { MAX_TOYS, nextMilestone, plural } from './rules.js';
+import { MAX_TOYS, nextMilestone, plural, formatRub, rubAt } from './rules.js';
 import { initials } from './data.js';
-import { MONTH_GENITIVE } from './config.js';
+import { MONTH_GENITIVE, RULES, GOAL_RUB } from './config.js';
 
 const fmtPercent = (p) => String(Math.round(Math.min(p, 999)));
 const money = (n) => `${Math.round(n).toLocaleString('ru-RU')} ₽`;
@@ -24,6 +24,9 @@ export function createPanel(doc, { gsap, reduced, onFocusName, onPreview }) {
   const toysWord = $('[data-toys-word]');
   const ballsWord = $('[data-balls-word]');
   const people = $('[data-people]');
+  const goalDone = $('[data-goal-done]');
+  const goalOf = $('[data-goal-of]');
+  const whens = [...doc.querySelectorAll('[data-when]')];
   const rules = [...doc.querySelectorAll('[data-rule]')];
   const marks = [...doc.querySelectorAll('[data-mark]')];
 
@@ -48,6 +51,21 @@ export function createPanel(doc, { gsap, reduced, onFocusName, onPreview }) {
   let pinned = null;
   let lastManagersKey = '';
   let lastP = -1;
+  let lastGoal = 0;
+
+  /** Правила в рублях: сколько продаж стоит игрушка и каждая веха при текущем плане. */
+  function renderWhens(goal) {
+    if (goal === lastGoal) return;
+    lastGoal = goal;
+    const pct = (n) => `${n}\u00a0%`;
+    const text = {
+      toy: `каждые ${formatRub(rubAt(RULES.toyStep, goal))}, это ${pct(RULES.toyStep)}`,
+      garland: `${formatRub(rubAt(RULES.garlandAt, goal))}, ${pct(RULES.garlandAt)} плана`,
+      decor: `${formatRub(rubAt(RULES.decorAt, goal))}, ${pct(RULES.decorAt)} плана`,
+      star: `${formatRub(goal)}, вся цель`,
+    };
+    whens.forEach((w) => { w.textContent = text[w.dataset.when]; });
+  }
 
   function renderPeople(managers) {
     const key = managers.map((m) => `${m.name}:${m.count}:${m.total}`).join('|');
@@ -102,7 +120,7 @@ export function createPanel(doc, { gsap, reduced, onFocusName, onPreview }) {
 
   /**
    * @param {{ percent:number, decor:{toys:number,garland:boolean,decor:boolean,star:boolean},
-   *           balls:number, managers:{name:string,count:number,total:number}[], day:number, live:boolean, instant?:boolean }} v
+   *           balls:number, managers:{name:string,count:number,total:number}[], day:number, live:boolean, goal?:number, instant?:boolean }} v
    */
   function render(v) {
     const p = v.percent;
@@ -112,11 +130,15 @@ export function createPanel(doc, { gsap, reduced, onFocusName, onPreview }) {
     toysWord.textContent = plural(v.decor.toys, 'игрушка', 'игрушки', 'игрушек');
     ballsWord.textContent = plural(v.balls, 'именной шар', 'именных шара', 'именных шаров');
 
-    caption.textContent = v.live ? `цели ${MONTH_GENITIVE} выполнено` : `выполнено к ${v.day} ${MONTH_GENITIVE}`;
+    caption.textContent = v.live ? `плана ${MONTH_GENITIVE} выполнено` : `выполнено к ${v.day} ${MONTH_GENITIVE}`;
+    const goal = v.goal || GOAL_RUB;
+    renderWhens(goal);
+    goalDone.textContent = formatRub(rubAt(Math.min(p, 999), goal));
+    goalOf.textContent = `из ${formatRub(goal)} плана`;
     const m = nextMilestone(p);
     next.textContent = m
-      ? `Ещё ${String(m.left).replace('.', ',')} % до ${m.what}`
-      : 'Цель выполнена, звезда горит';
+      ? `Ещё ${formatRub(rubAt(m.left, goal))} (${String(m.left).replace('.', ',')}\u00a0%) до ${m.what}`
+      : 'План выполнен, звезда горит';
     next.classList.toggle('is-done', !m);
 
     const clamped = Math.min(100, p);

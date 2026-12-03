@@ -6,8 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="theme-color" content="#EEF0F3">
-  <meta name="description" content="Ёлка продаж: чем ближе команда к цели месяца, тем наряднее ёлка.">
-  <title>Ёлка продаж</title>
+  <meta name="description" content="Ёлка продаж Отель, ФМС: чем ближе команда к цели месяца, тем наряднее ёлка.">
+  <title>Ёлка продаж Отель, ФМС</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/Onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
@@ -19,7 +19,7 @@
   <div class="page" data-page>
     <header class="masthead">
       <div class="masthead__title">
-        <h1>Ёлка продаж</h1>
+        <h1>Ёлка продаж Отель, ФМС</h1>
         <p class="status" data-status aria-live="polite">Загружаем таблицу</p>
       </div>
       <div class="masthead__tools">
@@ -60,14 +60,15 @@
         </div>
       </section>
 
-      <section class="panel" aria-label="Выполнение цели">
+      <section class="panel" aria-label="Выполнение плана">
         <div class="score">
           <p class="score__num" data-score><span class="score__digits" data-percent></span><span class="score__pct">%</span></p>
-          <p class="score__caption" data-caption>цели декабря выполнено</p>
+          <p class="score__caption" data-caption>плана декабря выполнено</p>
+          <p class="score__goal" data-goal><span class="score__done" data-goal-done></span> <span class="score__of" data-goal-of></span></p>
           <p class="score__next" data-next></p>
         </div>
 
-        <div class="rail" data-rail role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Выполнение цели">
+        <div class="rail" data-rail role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Выполнение плана">
           <div class="rail__track"><div class="rail__fill" data-rail-fill></div></div>
           <ol class="rail__ticks" data-rail-ticks aria-hidden="true"></ol>
           <ul class="rail__marks" aria-hidden="true">
@@ -99,16 +100,19 @@
 
         <section class="month" aria-labelledby="month-title">
           <div class="month__head">
-            <h2 id="month-title">Декабрь по дням</h2>
+            <div class="month__title">
+              <h2 id="month-title">Декабрь по дням</h2>
+              <p class="month__hint" id="month-hint" data-month-hint>Столбик — сколько плана было сделано к этому дню.</p>
+            </div>
             <div class="month__actions">
               <button class="chip" type="button" data-today hidden>Сегодня</button>
-              <button class="play" type="button" data-play>
+              <button class="play" type="button" data-play hidden aria-describedby="month-hint">
                 <span class="play__face">
                   <svg class="play__icon" viewBox="0 0 16 16" aria-hidden="true">
                     <path class="play__tri" d="M5 3.4v9.2l7.4-4.6z"/>
                     <path class="play__bars" d="M4.6 3.4h2.4v9.2H4.6zM9 3.4h2.4v9.2H9z"/>
                   </svg>
-                  <span class="play__label" data-play-label>Нарядить с 1 декабря</span>
+                  <span class="play__label" data-play-label>Проиграть декабрь</span>
                 </span>
               </button>
             </div>
@@ -118,7 +122,7 @@
             <input class="days__range" data-day-range type="range" min="1" max="31" step="1" value="1" aria-label="День декабря">
             <output class="days__bubble" data-day-bubble></output>
           </div>
-          <div class="days__axis" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span>31</span></div>
+          <div class="days__axis" aria-hidden="true"><span>1</span><span>10</span><span>20</span><span data-day-last>31</span></div>
         </section>
 
         <section class="people" aria-labelledby="people-title">
@@ -132,7 +136,7 @@
           <ul class="rules__list" data-rules>
             <li class="rule" data-rule="toy">
               <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v4"/><rect x="10" y="7.5" width="4" height="2.4" rx=".8"/><circle cx="12" cy="15" r="5.4"/></svg></span>
-              <span class="rule__what">Новая игрушка</span><span class="rule__when">каждые 5&nbsp;% цели</span>
+              <span class="rule__what">Новая игрушка</span><span class="rule__when" data-when="toy">каждые 5&nbsp;% плана</span>
             </li>
             <li class="rule rule--red" data-rule="ball">
               <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v4"/><rect x="10" y="7.5" width="4" height="2.4" rx=".8"/><circle cx="12" cy="15" r="5.4"/></svg></span>
@@ -140,15 +144,15 @@
             </li>
             <li class="rule" data-rule="garland" tabindex="0">
               <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7c5 6 13 6 18 0"/><circle cx="7" cy="11.2" r="1.9"/><circle cx="12" cy="12.6" r="1.9"/><circle cx="17" cy="11.2" r="1.9"/></svg></span>
-              <span class="rule__what">Гирлянда</span><span class="rule__when">50&nbsp;% цели</span>
+              <span class="rule__what">Гирлянда</span><span class="rule__when" data-when="garland">50&nbsp;% плана</span>
             </li>
             <li class="rule" data-rule="decor" tabindex="0">
               <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12c-2-4.5-7-5.5-7-2s5 3 7 2zm0 0c2-4.5 7-5.5 7-2s-5 3-7 2zm0 0-3 7m3-7 3 7"/></svg></span>
-              <span class="rule__what">Банты и бусы</span><span class="rule__when">75&nbsp;% цели</span>
+              <span class="rule__what">Банты и бусы</span><span class="rule__when" data-when="decor">75&nbsp;% плана</span>
             </li>
             <li class="rule" data-rule="star" tabindex="0">
               <span class="rule__glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.5l-5.2 2.9L8 13.6l-4.4-4 5.9-.7z"/></svg></span>
-              <span class="rule__what">Главная звезда</span><span class="rule__when">100&nbsp;% цели</span>
+              <span class="rule__what">Главная звезда</span><span class="rule__when" data-when="star">100&nbsp;% плана</span>
             </li>
           </ul>
           <p class="rules__note">Именных шаров может быть сколько угодно: каждая оплата от 50&nbsp;000&nbsp;₽ приносит менеджеру новый. Считаем и продления, и новые подключения.</p>

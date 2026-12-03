@@ -1,7 +1,7 @@
 /* Что говорит Санта. Чистая функция: повод + состояние ёлки → короткая реплика. */
-import { nextMilestone, plural } from './rules.js';
+import { nextMilestone, plural, formatRub, rubAt } from './rules.js';
 import { groupManagers } from './data.js';
-import { MONTH_GENITIVE } from './config.js';
+import { MONTH_GENITIVE, GOAL_RUB } from './config.js';
 
 const pct = (n) => `${String(Math.round(n * 10) / 10).replace('.', ',')} %`;
 const firstName = (full) => {
@@ -12,7 +12,7 @@ const firstName = (full) => {
 /**
  * Реплики для повода. Первая — самая уместная, остальные — на случай, если её уже говорили.
  * @param {'hello'|'idle'|'click'|'toy'|'garland'|'decor'|'star'|'ball'|'day'} reason
- * @param {{ percent:number, balls:{name:string, amount:number}[], day?:number, live?:boolean, ballName?:string }} s
+ * @param {{ percent:number, balls:{name:string, amount:number}[], day?:number, live?:boolean, ballName?:string, goal?:number }} s
  * @returns {string[]}
  */
 export function linesFor(reason, s) {
@@ -20,7 +20,8 @@ export function linesFor(reason, s) {
   const next = nextMilestone(p);
   const leaders = groupManagers(s.balls ?? []);
   const top = leaders[0];
-  const ahead = next ? `Ещё ${pct(next.left)} до ${next.what}.` : 'Звезда горит, цель взята.';
+  const goal = Number(s.goal) || GOAL_RUB;
+  const ahead = next ? `Ещё ${formatRub(rubAt(next.left, goal))} до ${next.what}.` : 'Звезда горит, план взят.';
 
   switch (reason) {
     case 'star':
@@ -36,15 +37,15 @@ export function linesFor(reason, s) {
     case 'toy':
       return [`Новая игрушка! ${ahead}`, `Вешаю игрушку. ${ahead}`];
     case 'day':
-      return [`Это ${s.day} ${MONTH_GENITIVE}: ${pct(p)} цели.`, `${s.day} ${MONTH_GENITIVE}. Помню этот день!`];
+      return [`Это ${s.day} ${MONTH_GENITIVE}: ${pct(p)} плана, ${formatRub(rubAt(p, goal))}.`, `${s.day} ${MONTH_GENITIVE}. Помню этот день!`];
     case 'hello':
       if (p >= 100) return ['Хо-хо! Звезда уже горит. Отличный декабрь!'];
-      if (p === 0) return ['Хо-хо! Ёлка ждёт первую игрушку. Каждые 5 % цели — новая.'];
-      return [`Хо-хо! Уже ${pct(p)} цели. ${ahead}`];
+      if (p === 0) return [`Хо-хо! План декабря — ${formatRub(goal)}. Каждые ${formatRub(rubAt(5, goal))} — новая игрушка.`];
+      return [`Хо-хо! Уже ${formatRub(rubAt(p, goal))} из ${formatRub(goal)}. ${ahead}`];
     case 'click':
     case 'idle':
     default: {
-      const lines = [ahead];
+      const lines = [ahead, `План декабря — ${formatRub(goal)}. Сделано ${formatRub(rubAt(p, goal))}.`];
       if (top) {
         lines.push(top.count > 1
           ? `${firstName(top.name)} впереди: ${top.count} ${plural(top.count, 'шар', 'шара', 'шаров')} на ёлке.`
@@ -54,7 +55,7 @@ export function linesFor(reason, s) {
       }
       lines.push('Проведите курсором по веткам: игрушки звенят.');
       lines.push('Я проверяю таблицу каждую минуту.');
-      lines.push('Нажмите «Нарядить с 1 декабря» — покажу, как всё было.');
+      if ((s.day ?? 0) >= 2) lines.push('Нажмите «Проиграть декабрь» — покажу, как всё было.');
       return lines;
     }
   }

@@ -58,3 +58,22 @@ export function plural(n, one, few, many) {
   if (b >= 2 && b <= 4) return few;
   return many;
 }
+
+const NB = '\u00a0';
+/**
+ * Короткая сумма для подписи: 38 млн ₽, 1,9 млн ₽, 950 тыс. ₽.
+ * @param {number} rub
+ * @returns {string}
+ */
+export function formatRub(rub) {
+  const n = Math.max(0, rub);
+  if (n >= 1e6) {
+    const m = Math.round(n / 1e5) / 10;
+    return `${String(m).replace('.', ',')}${NB}млн${NB}₽`;
+  }
+  if (n >= 1e3) return `${Math.round(n / 1e3)}${NB}тыс.${NB}₽`;
+  return `${Math.round(n)}${NB}₽`;
+}
+
+/** Сколько рублей соответствует проценту цели. */
+export const rubAt = (percent, goal) => (goal * percent) / 100;

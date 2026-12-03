@@ -1,5 +1,5 @@
 /* Чтение Google-таблицы. Разбор — чистые функции (их проверяют тесты), загрузка — тонкая обёртка над fetch. */
-import { SHEET_ID, SHEETS, RULES, CACHE_KEY } from './config.js';
+import { SHEET_ID, SHEETS, RULES, CACHE_KEY, GOAL_RUB, DAYS_IN_MONTH } from './config.js';
 
 /**
  * Разбирает CSV по RFC 4180: кавычки, запятые и переносы внутри кавычек.
@@ -72,7 +72,8 @@ export function parseDay(raw) {
  * Лист «% выполнения» → дни и текущий процент.
  * Процент — нарастающий итог: текущим считается последний заполненный день.
  * @param {string[][]} rows
- * @returns {{ days: {day:number, percent:number|null}[], percent: number, lastDay: number }}
+ * План в рублях берётся из строки «Цель»/«План», если там есть сумма, иначе — GOAL_RUB из настроек.
+ * @returns {{ days: {day:number, percent:number|null}[], percent: number, lastDay: number, goal: number, monthDays: number }}
  */
 export function readProgress(rows) {
   const days = rows
@@ -81,7 +82,12 @@ export function readProgress(rows) {
     .sort((a, b) => a.day - b.day);
   const filled = days.filter((d) => d.percent !== null);
   const last = filled[filled.length - 1];
-  return { days, percent: last ? last.percent : 0, lastDay: last ? last.day : 0 };
+  const goal = rows
+    .filter(([label]) => /цель|план/i.test(String(label ?? '')))
+    .flatMap((row) => row.slice(1).map((cell) => (String(cell).includes('%') ? null : parseAmount(cell))))
+    .find((n) => n !== null && n >= 100000) ?? GOAL_RUB;
+  const monthDays = days.length ? Math.max(...days.map((d) => d.day)) : DAYS_IN_MONTH;
+  return { days, percent: last ? last.percent : 0, lastDay: last ? last.day : 0, goal, monthDays };
 }
 
 /**

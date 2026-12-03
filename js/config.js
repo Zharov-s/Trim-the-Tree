@@ -10,7 +10,13 @@ export const SHEETS = Object.freeze({
 
 export const MONTH_LABEL = 'декабрь';
 export const MONTH_GENITIVE = 'декабря';
-export const DAYS_IN_MONTH = 31;
+export const DAYS_IN_MONTH = 31; // если в таблице другое число дней, берём из таблицы
+
+/**
+ * План месяца в рублях: 100 % цели. В таблице его нет, поэтому он задан здесь.
+ * Если вписать сумму в строку «Цель» листа «% выполнения» (например, «38 000 000»), возьмётся она.
+ */
+export const GOAL_RUB = 38_000_000;
 
 /** Правила украшения. */
 export const RULES = Object.freeze({

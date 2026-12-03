@@ -4,6 +4,27 @@ import assert from 'node:assert/strict';
 import { parseCsv, parsePercent, parseAmount, parseDay, readProgress, readPayments, groupManagers, initials } from '../js/data.js';
 import { decorFor, nextMilestone, percentOnDay, plural, MAX_TOYS } from '../js/rules.js';
 import { placeSlots, mulberry32 } from '../js/random.js';
+import { formatRub, rubAt } from '../js/rules.js';
+import { GOAL_RUB } from '../js/config.js';
+
+test('readProgress takes the plan in rubles from the goal row, otherwise from settings', () => {
+  assert.equal(readProgress([['1 декабря', '5%'], ['Цель', '100%']]).goal, GOAL_RUB);
+  assert.equal(readProgress([['1 декабря', '5%'], ['Цель', '100%', '42 000 000']]).goal, 42000000);
+  assert.equal(readProgress([['План', '40 000 000 ₽'], ['1 декабря', '5%']]).goal, 40000000);
+});
+
+test('readProgress counts the days of the month from the sheet', () => {
+  const rows = Array.from({ length: 30 }, (_, i) => [`${i + 1} декабря`, i ? '' : '5%']);
+  assert.equal(readProgress(rows).monthDays, 30);
+});
+
+test('formatRub gives short ruble amounts', () => {
+  const nb = (t) => t.replace(/\u00a0/g, ' ');
+  assert.equal(nb(formatRub(38000000)), '38 млн ₽');
+  assert.equal(nb(formatRub(rubAt(5, 38000000))), '1,9 млн ₽');
+  assert.equal(nb(formatRub(rubAt(85, 38000000))), '32,3 млн ₽');
+  assert.equal(nb(formatRub(950000)), '950 тыс. ₽');
+});
 
 test('parseCsv handles quotes, commas and empty cells', () => {
   const rows = parseCsv('"1 декабря","5%"\n"2 декабря",""\n"Иванов, Иван","60 000"\r\n');
@@ -42,7 +63,7 @@ test('readProgress uses the last filled day as the current percent', () => {
 });
 
 test('readProgress with an empty sheet is zero', () => {
-  assert.deepEqual(readProgress([]), { days: [], percent: 0, lastDay: 0 });
+  assert.deepEqual(readProgress([]), { days: [], percent: 0, lastDay: 0, goal: GOAL_RUB, monthDays: 31 });
 });
 
 test('readPayments gives one ball per payment from 50 000 ₽, skipping the header', () => {
@@ -117,7 +138,7 @@ import { linesFor, pickLine } from '../js/santa-lines.js';
 
 test('Santa greets with the current percent and the next milestone', () => {
   const [line] = linesFor('hello', { percent: 65, balls: [] });
-  assert.match(line, /65 %/);
+  assert.match(line.replace(/\u00a0/g, ' '), /24,7 млн ₽ из 38 млн ₽/);
   assert.match(line, /новой игрушки/);
 });
 
@@ -130,7 +151,7 @@ test('Santa mentions the leader in idle chatter and celebrates the star', () => 
   const lines = linesFor('idle', { percent: 40, balls: [{ name: 'Иванов Иван', amount: 60000 }, { name: 'Иванов Иван', amount: 70000 }] });
   assert.ok(lines.some((l) => l.includes('Иван впереди: 2 шара')));
   assert.match(linesFor('star', { percent: 100, balls: [] })[0], /Звезда/);
-  assert.match(linesFor('hello', { percent: 0, balls: [] })[0], /первую игрушку/);
+  assert.match(linesFor('hello', { percent: 0, balls: [] })[0].replace(/\u00a0/g, ' '), /План декабря — 38 млн ₽/);
 });
 
 test('pickLine avoids repeating the last line', () => {
